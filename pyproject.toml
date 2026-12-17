@@ -1,0 +1,62 @@
+[project]
+name = "xblocks-core-e2e-test-cases"
+version = "0.1.0"
+description = "Playwright end-to-end tests (Python) for the XBlocks in openedx/xblocks-core, run against a real Open edX stack"
+readme = "README.md"
+license = "AGPL-3.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "playwright",
+    "pytest",
+    "pytest-playwright",
+    "python-dotenv",
+]
+
+[project.urls]
+Homepage = "https://github.com/farhan/xblocks-core-e2e-test-cases"
+
+[dependency-groups]
+quality = [
+    "ruff",
+]
+dev = [
+    { include-group = "quality" },
+]
+
+[tool.uv]
+# A test suite, not a library: nothing to build or install.
+package = false
+default-groups = ["dev"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # pyflakes
+    "I",      # isort
+    "B",      # flake8-bugbear
+    "C4",     # flake8-comprehensions
+    "UP",     # pyupgrade
+]
+ignore = []
+
+[tool.ruff.lint.isort]
+known-first-party = ["api", "config", "pages"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.pytest.ini_options]
+addopts = "--tracing retain-on-failure"
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = [
+    # Raised by pytest-playwright's own base_url fixture (upstream), not by these tests.
+    "ignore:Session-scoped fixtures defined as instance methods:pytest.PytestRemovedIn10Warning",
+]

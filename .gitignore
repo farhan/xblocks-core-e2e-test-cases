@@ -1,0 +1,22 @@
+# Local settings and saved logins: they hold passwords and session cookies
+.env
+.auth/
+
+# Playwright output
+test-results/
+playwright-report/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+/venv/
+/.venv/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
