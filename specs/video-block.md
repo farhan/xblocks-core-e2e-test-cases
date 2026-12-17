@@ -1,0 +1,168 @@
+# Spec: Video block e2e tests
+
+Status: draft, 2026-12-17
+
+What the Video block e2e tests must check, for a course unit and a v2 content library. How to build them
+(page objects, helpers, task split) goes in the plan, not here.
+
+## 1. Goal
+
+Check that the Video block from xblocks-core (`video = xblock_video:VideoBlock` in openedx-platform) works
+end to end:
+
+- An author can create and edit a Video in a **course unit** and in a **v2 content library**, including
+  every source format and transcripts in several languages.
+- A learner can watch it in the **LMS**: every format plays, the player controls work, transcripts show
+  and switch language, and completion is recorded.
+
+Based on the "Video Block", "General XBlock Testing" and "Extracted Block Tests" tabs of the
+*Manual Test Cases - Aximprovements* doc.
+
+## 2. Scope
+
+In scope:
+
+- Studio course unit: add, edit, preview, publish.
+- v2 content library: add, edit, publish, and use the library video in a course unit.
+- LMS learner view: playback, player controls, transcripts, downloads, completion.
+- Formats: YouTube, YouTube with transcripts, MP4, WebM, HLS.
+
+Out of scope (later specs):
+
+- Copy/paste between units.
+- OLX import/export and the course archives in `assets/test-courses/`.
+- XBlock asides.
+- Thumbnail upload (needs a VAL video ID and `allowThumbnailUpload`), social sharing, the video gallery
+  ("Select video") flow, and the video bumper.
+
+## 3. Environment
+
+| Item | Value |
+|---|---|
+| Stack | Tutor dev, openedx-platform master, xblocks-core mounted |
+| Browser | Real Google Chrome: `--browser-channel chrome`. The bundled Chromium has no H.264, so MP4 and HLS can't play in it. |
+| Network | Needed only for YouTube tests. All other media is served locally (see 4.2). |
+| Users | Global staff (authoring) and learner, from `.env` |
+
+## 4. Test data
+
+### 4.1 Transcripts (`assets/transcripts/`)
+
+The English, French and Urdu SRTs for the YouTube video
+[`3E7hkPZ-HTk`](https://www.youtube.com/watch?v=3E7hkPZ-HTk). They share the same timings, with 281 cues
+running to 13:40.
+
+| File | Language code | Why it's useful |
+|---|---|---|
+| `video-transcript-eng.srt` | `en` | Default language |
+| `video-transcript-fr.srt` | `fr` | Second language, accented text |
+| `video-transcript-ur.srt` | `ur` | Right-to-left script |
+
+Reference cues for assertions:
+
+| Cue | Start | English text |
+|---|---|---|
+| 0 | 00:00:00,000 | Translator: Peter van de Ven Reviewer: Denise RQ |
+| 1 | 00:00:10,792 | You probably don&#39;t realize |
+| 279 | 00:13:39,491 | (Applause) |
+
+The files store apostrophes as `&#39;`. What the player shows for them is open question Q1.
+
+### 4.2 Video sources
+
+| Format | Source | Served from |
+|---|---|---|
+| YouTube | Video ID `3E7hkPZ-HTk` | youtube.com (network) |
+| MP4 | Short clip (H.264/AAC), a few seconds long, generated with ffmpeg | Playwright route on a fake host, e.g. `https://media.e2e.test/clip.mp4` |
+| WebM | The same clip (VP9/Opus) | Same route |
+| HLS | The same clip as `.m3u8` + segments | Same route |
+
+The clip lasts a few seconds so that completion (95% watched) can be reached in the test. The route is set on
+both the staff and learner contexts, because the Studio preview and the LMS player both load the media.
+
+## 5. Test cases
+
+IDs: `CU` course unit authoring, `LB` library authoring, `PL` learner player, `CP` completion.
+Each test creates its own unit or library block, so tests run in any order.
+
+### 5.1 Course unit authoring (Studio)
+
+| ID | Test | Expected |
+|---|---|---|
+| CU-01 | Add a Video from the unit page ("Add Component: Video") | The editor dialog opens; after Save the unit preview shows one Video block |
+| CU-02 | Set the display name, a YouTube ID, and save | The preview shows the new name; after reload the editor shows the same values |
+| CU-03 | Set a source URL for each of MP4, WebM and HLS (one block each) | The preview player loads that source; after reload the editor shows the URL |
+| CU-04 | Add fallback video URLs, then delete one | After reload only the remaining fallbacks are listed |
+| CU-05 | Toggle "Allow video downloads" | After reload the checkbox keeps its value |
+| CU-06 | Upload English, French and Urdu transcripts | Each row shows its language; after reload all three rows are there |
+| CU-07 | Replace the French transcript with another file | The new content is served (check through Download or the LMS) |
+| CU-08 | Delete the Urdu transcript (confirm "Delete") | After reload only English and French remain |
+| CU-09 | Toggle "Allow transcript downloads" and "Show transcript in the video player by default" | After reload both keep their values; the LMS follows them (PL-09, PL-04) |
+| CU-10 | Set a start and stop time | After reload the Duration section shows them; the LMS player starts at the start time |
+| CU-11 | Upload a handout, then delete it | After reload the handout is gone; the LMS link appears and disappears with it |
+| CU-12 | Add a license (Some Rights Reserved + options) | After reload the license fields keep their values |
+| CU-13 | "Cancel" with unsaved changes → "Discard Changes and Exit" | Nothing is saved |
+| CU-14 | "Preview" and "View Live Version" after publishing | Both show the Video with the saved settings |
+| CU-15 | Publish the unit | The learner sees the Video in the LMS (feeds the PL tests) |
+
+### 5.2 Library authoring (v2 content library)
+
+| ID | Test | Expected |
+|---|---|---|
+| LB-01 | Create a Video in a library ("New" → "Video"), set a name and a source, save | The library lists the component; the block is created on save |
+| LB-02 | Reopen the editor, upload English, French and Urdu transcripts | All three rows are listed after reload (stored as library assets `static/transcript-<lang>.srt`) |
+| LB-03 | Replace and delete a library transcript | Same as CU-07 and CU-08 |
+| LB-04 | Before the first save, open the Transcripts section | It shows "To add transcripts, save and reopen this video" |
+| LB-05 | Edit the fields (name, source, downloads, duration, license) and reload | All fields keep their values |
+| LB-06 | Publish the component | The library shows it as published |
+| LB-07 | Add the published library video to a course unit and publish the unit | The learner sees it in the LMS with its transcripts in all three languages |
+| LB-08 | Override the display name of the library video in the course | The course shows the override; the library keeps the original |
+| LB-09 | Change the video in the library, publish, and sync the course copy | The course gets the change; course-side overrides stay (see xblocks-core#385) |
+
+### 5.3 Learner player (LMS)
+
+Run each of PL-01 to PL-03 once per format: YouTube, MP4, WebM, HLS.
+
+| ID | Test | Expected |
+|---|---|---|
+| PL-01 | Open the unit | The player loads with no "No playable video sources found." error; the heading shows the display name |
+| PL-02 | Play, then pause | The position slider moves while playing and stops when paused; the button label changes Play ↔ Pause |
+| PL-03 | Seek with the position slider | The time display and the current transcript line follow |
+| PL-04 | Transcript panel on and off ("Turn on transcripts" / "Turn off transcripts") | The panel shows and hides; with "show by default" off it starts hidden |
+| PL-05 | Click a transcript line | The video seeks to that line's start time, and the line becomes current |
+| PL-06 | Switch the language to French, then Urdu, from the language menu | The panel shows that language's text; Urdu renders right to left |
+| PL-07 | Closed captions on and off | Caption text shows over the video and hides |
+| PL-08 | Change the speed (e.g. 1.5x) and reload | The speed is applied and remembered |
+| PL-09 | Download the transcript as .srt and as .txt | The files download with the current language's content; the links are absent when downloads are off |
+| PL-10 | Mute, and change the volume | The volume control shows muted; the volume slider value changes |
+| PL-11 | "Fill browser" and "Exit full browser" | The player fills the window and returns |
+| PL-12 | Video download allowed | A download link for the video source is shown |
+| PL-13 | Start/stop time set (CU-10) | Playback starts at the start time and stops at the stop time |
+
+### 5.4 Completion
+
+| ID | Test | Expected |
+|---|---|---|
+| CP-01 | Watch a short local clip to the end (or past 95%) | A `publish_completion` request with `completion: 1.0` succeeds once; the unit shows as complete and course progress updates |
+| CP-02 | Watch only the first part, then leave | No completion is sent |
+
+## 6. Conventions
+
+These follow the repo's rules in `.claude/CLAUDE.md`:
+
+- Do setup through the APIs (course, library, library blocks, publish). Use the UI only for the flow under
+  test.
+- Locate elements by role and name. Where names repeat (Expand/Collapse, Actions dropdown, Languages,
+  Video URL, Delete), scope the selector to the section or row first.
+- Known bugs get `pytest.mark.xfail(strict=True, reason=...)`.
+
+## 7. Open questions
+
+| # | Question |
+|---|---|
+| Q1 | Does the player show `&#39;` as `'`? This decides the expected text for cue 1. Check by hand before writing PL-06. |
+| Q2 | Is the course editor a React modal or an iframe on the unit page in our Tutor build? This affects page objects. |
+| Q3 | Is the `useVideoGalleryFlow` flag off on our stack? If it's on, adding a Video opens "Select video" first. |
+| Q4 | Can YouTube play headless in Chrome from Tutor, or do we only assert the player and transcripts loaded? |
+| Q5 | Is completion tracking on in Tutor dev? CP tests depend on it. |
+| Q6 | LB-07 adds a library block to a course. Use the UI picker (needs search indexing) or the `library_content_key` API? |
