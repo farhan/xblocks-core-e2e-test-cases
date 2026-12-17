@@ -63,10 +63,10 @@ Reference cues for assertions:
 | Cue | Start | English text |
 |---|---|---|
 | 0 | 00:00:00,000 | Translator: Peter van de Ven Reviewer: Denise RQ |
-| 1 | 00:00:10,792 | You probably don&#39;t realize |
+| 1 | 00:00:10,792 | You probably don't realize (stored as `don&#39;t`) |
 | 279 | 00:13:39,491 | (Applause) |
 
-The files store apostrophes as `&#39;`. What the player shows for them is open question Q1.
+The files store apostrophes as `&#39;`. The player decodes them (section 7, Q1).
 
 ### 4.2 Video sources
 
@@ -156,13 +156,24 @@ These follow the repo's rules in `.claude/CLAUDE.md`:
   Video URL, Delete), scope the selector to the section or row first.
 - Known bugs get `pytest.mark.xfail(strict=True, reason=...)`.
 
-## 7. Open questions
+## 7. Findings from the stack
 
-| # | Question |
-|---|---|
-| Q1 | Does the player show `&#39;` as `'`? This decides the expected text for cue 1. Check by hand before writing PL-06. |
-| Q2 | Is the course editor a React modal or an iframe on the unit page in our Tutor build? This affects page objects. |
-| Q3 | Is the `useVideoGalleryFlow` flag off on our stack? If it's on, adding a Video opens "Select video" first. |
-| Q4 | Can YouTube play headless in Chrome from Tutor, or do we only assert the player and transcripts loaded? |
-| Q5 | Is completion tracking on in Tutor dev? CP tests depend on it. |
-| Q6 | LB-07 adds a library block to a course. Use the UI picker (needs search indexing) or the `library_content_key` API? |
+Checked on 2026-12-17 against the local Tutor dev stack (openedx-platform master, Chrome 159 headless).
+
+| # | Question | Answer |
+|---|---|---|
+| Q1 | Does the player show `&#39;` as `'`? | Yes. Cue 1 shows as "You probably don't realize". |
+| Q2 | Is the course Video editor a React modal or an iframe? | A React modal in the unit page itself, not an iframe. The legacy `XBlockEditor` page object doesn't apply. |
+| Q3 | Is the video gallery ("Select video") flow on? | No. "Add Component: Video" creates the block and opens the editor directly. |
+| Q4 | Can YouTube play headless in Chrome? | Yes. The YouTube iframe loads and playback advances, but it starts slowly, so wait on the time display rather than a fixed delay. |
+| Q5 | Is completion tracking on? | Yes. The player config has `completionEnabled: true` and `completionPercentage: 0.95`. |
+| Q6 | Add the library video to a course through the UI picker or the API? | Both: the API (`library_content_key`) for setup in most tests, and LB-07 uses the "Library Content" picker once. Meilisearch runs in Tutor dev. |
+
+Other findings:
+
+- The player always has a hidden "No playable video sources found." element. PL-01 must check that it's
+  not *visible*, not that it's absent.
+- A course transcript can be uploaded through the API with an empty `edx_video_id`. The server then
+  creates an external video ID, and the transcript shows in the LMS.
+- Studio answers HTTP 500, not 404, for a course that doesn't exist. `ensure_course` only creates the course
+  on a 404, so it fails on a fresh course key. Fix this before the Video tests.
