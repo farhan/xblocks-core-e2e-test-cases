@@ -25,6 +25,10 @@ document.addEventListener('DOMContentLoaded', () => {
 """
 
 
+# Block types the tests use that must be in Advanced Settings → Advanced Module List.
+ADVANCED_MODULES = ("word_cloud",)
+
+
 @pytest.fixture(scope="session")
 def browser_context_args(browser_context_args):
     return {**browser_context_args, "viewport": {"width": 1400, "height": 1000}}
@@ -49,7 +53,7 @@ def staff_storage_state(browser: Browser, settings: Settings) -> str:
     context = _prepare(browser.new_context(), settings)
     login(context, settings, settings.staff)
     login_studio(context, settings)
-    StudioApi(context, settings).ensure_course()
+    StudioApi(context, settings).ensure_course(ADVANCED_MODULES)
     path = AUTH_DIR / "staff.json"
     context.storage_state(path=path)
     context.close()

@@ -6,6 +6,7 @@ and keeps each test focused on the flow it actually checks. All calls use the
 browser context's request client, so cookies are shared with its pages.
 """
 
+from collections.abc import Iterable
 from datetime import UTC, datetime
 
 from playwright.sync_api import APIResponse, BrowserContext
@@ -76,11 +77,23 @@ class StudioApi:
         )
         return _check(response, action).json()
 
-    def ensure_course(self) -> None:
-        """Create the course if needed, start it in the past, and enable the Word Cloud component."""
+    def course_exists(self) -> bool:
+        """Whether the course exists. ``/settings/details/`` answers 500 for a missing course, so ask the REST API."""
+        response = self._get(f"/api/contentstore/v1/course_details/{self.settings.course_key}")
+        if response.status == 404:
+            return False
+        _check(response, "Check course exists")
+        return True
+
+    def ensure_course(self, advanced_modules: Iterable[str] = ()) -> None:
+        """
+        Create the course if needed, start it in the past, and enable ``advanced_modules``.
+
+        ``advanced_modules`` lists the block types that must be in Advanced Settings →
+        Advanced Module List (e.g. ``word_cloud``). Built-in types such as ``video`` need no entry.
+        """
         key = self.settings.course_key
-        details = self._get(f"/settings/details/{key}")
-        if details.status == 404:
+        if not self.course_exists():
             self._post(
                 "/course/",
                 {
@@ -91,8 +104,7 @@ class StudioApi:
                 },
                 "Create course",
             )
-            details = self._get(f"/settings/details/{key}")
-        course_details = _check(details, "Read course details").json()
+        course_details = _check(self._get(f"/settings/details/{key}"), "Read course details").json()
 
         # New courses start in the future; learners can't see content until the start date.
         # Only save when needed: saving course details makes Studio reindex the whole course,
@@ -104,11 +116,12 @@ class StudioApi:
 
         advanced = _check(self._get(f"/settings/advanced/{key}"), "Read advanced settings").json()
         modules = advanced["advanced_modules"]["value"]
-        if "word_cloud" not in modules:
+        missing = [module for module in advanced_modules if module not in modules]
+        if missing:
             self._post(
                 f"/settings/advanced/{key}",
-                {"advanced_modules": {"value": [*modules, "word_cloud"]}},
-                "Enable word_cloud",
+                {"advanced_modules": {"value": [*modules, *missing]}},
+                f"Enable {', '.join(missing)}",
             )
 
     def create_block(self, parent: str, category: str, display_name: str) -> str:
