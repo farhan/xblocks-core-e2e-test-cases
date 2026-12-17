@@ -128,7 +128,15 @@ class StudioApi:
     def create_block(self, parent: str, category: str, display_name: str) -> str:
         """Create a child block and return its usage key."""
         data = {"parent_locator": parent, "category": category, "display_name": display_name}
-        return self._post("/xblock/", data, f"Create {category}")["locator"]
+        # Right after creating a parent, Studio (Tutor dev) can briefly answer 500
+        # ItemNotFoundError for it. Retry that case a few times.
+        for attempt in range(4):
+            response = self.context.request.post(
+                f"{self.base}/xblock/", data=data, headers=_csrf_headers(self.context, self.base)
+            )
+            if response.status != 500 or "ItemNotFoundError" not in response.text() or attempt == 3:
+                return _check(response, f"Create {category}").json()["locator"]
+            self.context.request.get(f"{self.base}/xblock/{parent}", headers={"Accept": "application/json"})
 
     def create_unit(self, name: str) -> str:
         """Create section > subsection > unit and return the unit's usage key."""
