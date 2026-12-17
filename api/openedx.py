@@ -1,5 +1,5 @@
 """
-HTTP helpers for test setup (login, course, units, enrollment).
+HTTP helpers for test setup (login, course, units, blocks, transcripts, enrollment).
 
 Setup goes through the APIs instead of the UI: it is faster, more reliable,
 and keeps each test focused on the flow it actually checks. All calls use the
@@ -8,6 +8,7 @@ browser context's request client, so cookies are shared with its pages.
 
 from collections.abc import Iterable
 from datetime import UTC, datetime
+from pathlib import Path
 
 from playwright.sync_api import APIResponse, BrowserContext
 
@@ -134,3 +135,53 @@ class StudioApi:
         section = self.create_block(self.settings.course_usage_key, "chapter", f"{name} section")
         subsection = self.create_block(section, "sequential", f"{name} subsection")
         return self.create_block(subsection, "vertical", name)
+
+    def get_block(self, usage_key: str) -> dict:
+        """The block's fields as Studio stores them (``metadata``, ``data``, ...)."""
+        return _check(self._get(f"/xblock/{usage_key}"), f"Read {usage_key}").json()
+
+    def update_block(self, usage_key: str, metadata: dict) -> None:
+        """Set settings fields on a block (draft; publish the unit to show learners)."""
+        self._post(f"/xblock/{usage_key}", {"metadata": metadata}, f"Update {usage_key}")
+
+    def create_video(self, unit: str, display_name: str, **metadata) -> str:
+        """Create a Video in ``unit`` with the given fields (e.g. ``youtube_id_1_0``, ``html5_sources``)."""
+        usage_key = self.create_block(unit, "video", display_name)
+        if metadata:
+            self.update_block(usage_key, metadata)
+        return usage_key
+
+    def upload_transcript(self, video: str, language: str, path: Path) -> str:
+        """
+        Upload an SRT transcript to a course Video and return its ``edx_video_id``.
+
+        Course transcripts live in edx-val under the video's ``edx_video_id``. Uploading with
+        an empty ID makes Studio create a new one, which orphans earlier transcripts, so this
+        always sends the block's current ID.
+        """
+        edx_video_id = self.get_block(video)["metadata"].get("edx_video_id") or ""
+        response = self.context.request.post(
+            f"{self.base}/xblock/{video}/handler/studio_transcript/translation",
+            multipart={
+                "file": {"name": path.name, "mimeType": "application/x-subrip", "buffer": path.read_bytes()},
+                "edx_video_id": edx_video_id,
+                "language_code": language,
+                "new_language_code": language,
+            },
+            headers=_csrf_headers(self.context, self.base),
+        )
+        return _check(response, f"Upload {language} transcript").json()["edx_video_id"]
+
+    def upload_transcripts(self, video: str, transcripts: dict[str, Path]) -> None:
+        """Upload several transcripts (``{language: path}``) to one Video."""
+        for language, path in transcripts.items():
+            self.upload_transcript(video, language, path)
+
+    def publish(self, usage_key: str) -> None:
+        """Publish a unit (and its components) so learners see the current draft."""
+        self._post(f"/xblock/{usage_key}", {"publish": "make_public"}, f"Publish {usage_key}")
+
+    def add_library_block(self, unit: str, library_block: str) -> str:
+        """Add a published library block (``lb:...``) to ``unit``; return the course copy's usage key."""
+        data = {"parent_locator": unit, "library_content_key": library_block, "category": library_block.split(":")[3]}
+        return self._post("/xblock/", data, f"Add {library_block}")["locator"]
