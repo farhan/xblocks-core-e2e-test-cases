@@ -141,43 +141,6 @@ tests/
   test_word_cloud.py
 ```
 
-## Conventions
-
-- Locate elements by role and label (`get_by_role`, `get_by_label`). Use CSS only where the UI gives
-  nothing better, and say why in a comment.
-- Use web-first `expect(...)` assertions. Never use fixed sleeps.
-- Do setup through the APIs, and use the UI only for the flow under test.
-- Mark known bugs with `pytest.mark.xfail(strict=True, reason=...)`. The test then fails once the bug is
-  fixed, which reminds whoever fixed it to remove the marker.
-- Failed tests keep a trace under `test-results/`, with a screenshot, DOM snapshot, console log and
-  network log for every step. `test-results/` is cleared at the start of each run, so pass
-  `--output <dir>` to keep the trace of an intermittent failure.
-
-## Notes
-
-- Blocks render in iframes: `xblock-iframe` in Studio, `#unit-iframe` in the LMS. Page objects expose them.
-- **Wait for block JS before clicking.** In the LMS, blocks get `xblock-initialized` once their JS has run;
-  clicking earlier does nothing. `LearnerUnitPage.goto` waits for it.
-- **Avoid unnecessary Studio saves in setup.** Saving course settings makes Tutor dev reindex the whole
-  course synchronously, which gets slow as test units accumulate. `ensure_course` saves only when something
-  actually needs changing.
-- Tutor dev's Django Debug Toolbar covers controls in those iframes. Every context hides it with an init
-  script.
-- Studio's per-component Edit button has no accessible name, so `StudioUnitPage.edit` matches it with CSS.
-
-## Troubleshooting
-
-| Symptom | Cause / fix |
-|---|---|
-| `Missing required setting ...` | `.env` is missing or a value is empty. See step 1. |
-| `Login as ... failed: HTTP 400` | Wrong username or password in `.env`, or the user doesn't exist on the stack. |
-| A Studio or LMS page stays blank and the test times out | MFE dev servers are slow on the first load. Retry, or raise `E2E_TIMEOUT_MS`. |
-| A click fails with "`#djDebug` ... intercepts pointer events" | The Django Debug Toolbar covers the control. Keep the init script that hides it (`conftest.py`). |
-| The learner sees "course has not started" | The course start date is in the future. Setup fixes this; check that the staff user is global staff. |
-| The learner clicks Save but nothing is sent | The block's JS hadn't run yet. Wait for `xblock-initialized` (`LearnerUnitPage.goto` does). |
-| Setup times out on `POST /settings/details` | Saving course settings reindexes the whole course, which gets slow as test units pile up. Setup saves only when needed; for a fresh start, point `.env` at a new course (`COURSE_RUN`). |
-| Code changes don't show up | Check that xblocks-core is mounted (`tutor mounts add /path/to/xblocks-core`) and the dev servers reloaded: `tutor dev restart lms cms`. |
-
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
