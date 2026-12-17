@@ -30,6 +30,19 @@ Playwright end-to-end tests, in Python, for the XBlocks in
 | `pages/` | Page objects: `studio.py` (unit page + legacy editor), `lms.py` (Learning MFE unit), one file per block's markup |
 | `tests/test_<block>.py` | One test module per block |
 
+## How a run works
+
+Once per session, each role logs in through the API and saves its cookies to `.auth/` for the tests to
+reuse. The staff login also prepares the course:
+
+1. Create the course if it doesn't exist.
+2. Move its start date into the past if needed, so learners can see the content.
+3. Add the blocks under test (e.g. `word_cloud`) to Advanced Settings → Advanced Module List.
+4. Enroll the learner.
+
+Every test then creates its own uniquely named unit, so runs don't affect each other and the suite can be
+rerun any number of times.
+
 ## Writing tests
 
 - Test only what needs the real platform: Studio add/edit/publish, and the learner flow in the LMS. Block

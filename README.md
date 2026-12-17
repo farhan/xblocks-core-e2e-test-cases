@@ -112,35 +112,6 @@ uv run playwright show-trace test-results/<test>/trace.zip
 Other targets: `make quality` (ruff lint and format check), `make format`, `make upgrade` (refresh
 `uv.lock`). Run `make` to list them.
 
-## How it works
-
-Before the tests, each role logs in once through the API and saves its cookies to `.auth/` (git-ignored)
-for the tests to reuse. The staff login also makes sure the course is ready:
-
-1. Create the course if it doesn't exist.
-2. Move its start date into the past if needed, so learners can see the content.
-3. Add `word_cloud` to Advanced Settings → Advanced Module List.
-4. Enroll the learner.
-
-Every test then creates its own uniquely named unit, so runs don't affect each other and the suite can be
-rerun any number of times.
-
-## Layout
-
-```
-.env.example         # per-machine settings (URLs, users, course)
-pyproject.toml       # dependencies, ruff and pytest config
-conftest.py          # log in once per role, prepare the course; staff_page / learner_page / studio_api
-config.py            # settings from env
-api/openedx.py       # setup through HTTP APIs: login, course, unit, enroll
-pages/
-  studio.py          # Studio unit page + legacy XBlock editor
-  lms.py             # learner unit page (Learning MFE)
-  word_cloud.py      # the Word Cloud block's markup
-tests/
-  test_word_cloud.py
-```
-
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
