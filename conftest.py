@@ -13,6 +13,7 @@ from playwright.sync_api import Browser, BrowserContext, Page, expect
 
 from api.openedx import StudioApi, enroll, login, login_studio
 from config import AUTH_DIR, Settings
+from media import serve_media
 
 # Tutor dev shows the Django Debug Toolbar, which covers controls inside Studio/LMS iframes.
 # Init scripts run in every frame, so this hides it everywhere. It's a no-op where it's absent.
@@ -44,6 +45,7 @@ def settings() -> Settings:
 def _prepare(context: BrowserContext, settings: Settings) -> BrowserContext:
     context.set_default_timeout(settings.timeout_ms)
     context.add_init_script(HIDE_DEBUG_TOOLBAR)
+    serve_media(context)
     return context
 
 

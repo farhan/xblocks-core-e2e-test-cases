@@ -46,14 +46,18 @@ select = [
 ignore = []
 
 [tool.ruff.lint.isort]
-known-first-party = ["api", "config", "pages"]
+known-first-party = ["api", "config", "media", "pages"]
 
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
 
 [tool.pytest.ini_options]
-addopts = "--tracing retain-on-failure"
+# Real Google Chrome: Playwright's bundled Chromium can't play H.264 (MP4, HLS) videos.
+addopts = "--browser-channel chrome --tracing retain-on-failure"
+markers = [
+    "youtube: needs youtube.com (network); deselect with -m 'not youtube'",
+]
 testpaths = ["tests"]
 pythonpath = ["."]
 filterwarnings = [
