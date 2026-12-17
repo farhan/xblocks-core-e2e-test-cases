@@ -16,7 +16,6 @@ Contributions are welcome: new tests for other xblocks-core blocks, fixes, and d
 1. Add a page object for the block's markup in `pages/<block>.py`.
 2. If the block must be enabled in Advanced Settings, add it in `StudioApi.ensure_course` (`api/openedx.py`).
 3. Add `tests/test_<block>.py`. Create a fresh unit per test with `studio_api.create_unit(...)`.
-4. Add a row to the "Test cases" table in the README.
 
 Keep each test to what only the real platform can check. Block logic belongs in xblocks-core's own unit
 and JS tests.

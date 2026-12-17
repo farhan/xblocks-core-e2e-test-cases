@@ -17,63 +17,23 @@ This is a community project. It is not maintained by the Open edX project or Axi
 | Dependencies and virtualenv | [uv](https://docs.astral.sh/uv/) (`pyproject.toml` + `uv.lock`) |
 | Lint and format | [ruff](https://docs.astral.sh/ruff/), same rules as xblocks-core |
 | Settings | `.env` file read with [python-dotenv](https://pypi.org/project/python-dotenv/) |
-| Commit messages | [Conventional Commits](https://www.conventionalcommits.org/), as in the openedx repositories |
-
-## Test cases
-
-| Block | Test | What it checks |
-|---|---|---|
-| Word Cloud | `tests/test_word_cloud.py::test_author_creates_word_cloud_and_learner_submits_words` | Author adds the block in Studio, sets display name, number of inputs and instructions in the editor, checks the preview and publishes. Learner sees the configured block in the LMS, submits words, and sees them trimmed, lowercased and counted (`apple 67%`, `banana 33%`), drawn in the cloud, and still there after a reload. |
-
-Each test covers only what needs the real platform (Studio, the LMS, MFEs and their iframes). Block logic,
-handlers and JavaScript are tested in xblocks-core itself, with unit and JS tests.
 
 ## Requirements
 
-- A running Open edX stack. The steps below use Tutor in dev mode.
+- A running Open edX stack, such as [Tutor](https://docs.tutor.edly.io/) in dev mode, with a global staff user and a
+  learner user.
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
 - A local clone of [xblocks-core](https://github.com/openedx/xblocks-core), if you want to test your own
   changes to the blocks.
 
-## 1. Start Tutor with xblocks-core mounted
-
-```sh
-tutor mounts add /path/to/xblocks-core
-tutor images build openedx-dev
-tutor dev launch            # first time; afterwards: tutor dev start -d
-```
-
-Check that the platform loads the blocks from your clone:
-
-```sh
-tutor dev exec cms pip show xblocks-core     # "Editable project location: /mnt/xblocks-core"
-```
-
-Default Tutor URLs used by the tests:
-
-| Service | URL |
-|---|---|
-| LMS | `http://local.openedx.io:8000` |
-| Studio | `http://studio.local.openedx.io:8001` |
-| Authoring MFE | `http://apps.local.openedx.io:2001/authoring` |
-
-## 2. Create the test users
-
-```sh
-tutor dev do createuser --staff --superuser e2e_staff e2e_staff@example.com
-tutor dev do createuser e2e_learner e2e_learner@example.com
-```
-
-Each command asks for a password. Use the same ones in `.env` in the next step.
-
-## 3. Configure `.env`
+## 1. Configure `.env`
 
 ```sh
 cp .env.example .env
 ```
 
-Fill in `STAFF_PASSWORD` and `LEARNER_PASSWORD`, and change the URLs if your stack doesn't use the Tutor
-defaults. `.env` is git-ignored, so each machine keeps its own copy. Real environment variables take
+Fill in the usernames and passwords of a global staff user and a learner on your stack, and change the URLs
+if your stack doesn't use the Tutor defaults. `.env` is git-ignored, so each machine keeps its own copy. Real environment variables take
 precedence over it.
 
 | Variable | Purpose |
@@ -84,20 +44,69 @@ precedence over it.
 | `COURSE_ORG`, `COURSE_NUMBER`, `COURSE_RUN`, `COURSE_NAME` | Course used by the tests. Created on the first run. |
 | `E2E_TIMEOUT_MS` | Timeout for actions and assertions (default `30000`) |
 
-## 4. Install
+## 2. Install
+
+Create a virtual environment in `.venv`, using Python 3.12:
 
 ```sh
-make requirements           # uv sync + playwright install chromium
+uv venv --python 3.12
 ```
 
-## 5. Run
+Install the dependencies into it, then download Chromium:
 
 ```sh
-make test                                       # headless
-make test-headed                                # watch the browser, slowed down
-uv run pytest -k word_cloud                     # one test
-PWDEBUG=1 uv run pytest                         # step through with the Playwright Inspector
-uv run playwright show-trace test-results/<test>/trace.zip   # trace of a failed test
+make requirements
+```
+
+`uv run <command>` always uses `.venv`, so you don't need to activate it. To run commands without the
+`uv run` prefix, activate it in your shell:
+
+```sh
+source .venv/bin/activate
+```
+
+## 3. Run
+
+Headless (no browser window):
+
+```sh
+make test
+```
+
+Headed, to watch the browser:
+
+```sh
+uv run pytest --headed
+```
+
+Headed and slowed down, to follow each step live:
+
+```sh
+make test-headed
+```
+
+`make test-headed` waits 500 ms between actions. Pick your own delay with `--slowmo`:
+
+```sh
+uv run pytest --headed --slowmo 1000
+```
+
+One test, by name:
+
+```sh
+uv run pytest -k word_cloud
+```
+
+Step through the test with the Playwright Inspector:
+
+```sh
+PWDEBUG=1 uv run pytest
+```
+
+Open the trace of a failed test:
+
+```sh
+uv run playwright show-trace test-results/<test>/trace.zip
 ```
 
 Other targets: `make quality` (ruff lint and format check), `make format`, `make upgrade` (refresh
@@ -160,14 +169,14 @@ tests/
 
 | Symptom | Cause / fix |
 |---|---|
-| `Missing required setting ...` | `.env` is missing or a value is empty. See step 3. |
-| `Login as ... failed: HTTP 400` | Wrong username or password, or the user doesn't exist. See step 2. |
+| `Missing required setting ...` | `.env` is missing or a value is empty. See step 1. |
+| `Login as ... failed: HTTP 400` | Wrong username or password in `.env`, or the user doesn't exist on the stack. |
 | A Studio or LMS page stays blank and the test times out | MFE dev servers are slow on the first load. Retry, or raise `E2E_TIMEOUT_MS`. |
 | A click fails with "`#djDebug` ... intercepts pointer events" | The Django Debug Toolbar covers the control. Keep the init script that hides it (`conftest.py`). |
 | The learner sees "course has not started" | The course start date is in the future. Setup fixes this; check that the staff user is global staff. |
 | The learner clicks Save but nothing is sent | The block's JS hadn't run yet. Wait for `xblock-initialized` (`LearnerUnitPage.goto` does). |
 | Setup times out on `POST /settings/details` | Saving course settings reindexes the whole course, which gets slow as test units pile up. Setup saves only when needed; for a fresh start, point `.env` at a new course (`COURSE_RUN`). |
-| Code changes don't show up | Check that xblocks-core is mounted (step 1) and the dev servers reloaded: `tutor dev restart lms cms`. |
+| Code changes don't show up | Check that xblocks-core is mounted (`tutor mounts add /path/to/xblocks-core`) and the dev servers reloaded: `tutor dev restart lms cms`. |
 
 ## Contributing
 
