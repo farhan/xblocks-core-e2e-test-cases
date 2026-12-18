@@ -8,12 +8,14 @@ Playwright end-to-end tests, in Python, for the XBlocks in
 
 | Task | Command |
 |---|---|
-| Install dependencies and Chromium | `make requirements` |
+| Install dependencies | `make requirements` (tests run in the installed Google Chrome) |
 | Run the tests headless | `make test` (needs a running stack and `.env`) |
 | Run in a visible browser, slowed down | `make test-headed` |
 | Lint and format check | `make quality` |
 | Auto-fix lint and formatting | `make format` |
 | Refresh `uv.lock` | `make upgrade` |
+| Skip the tests that need youtube.com | `uv run pytest -m "not youtube"` |
+| Regenerate the local video clips | `make media` (needs ffmpeg) |
 
 - Use `uv run <command>`, never bare `pip` or `python`. Dependencies live in `pyproject.toml` and `uv.lock`.
 - Run `make quality` before every commit.
@@ -26,9 +28,13 @@ Playwright end-to-end tests, in Python, for the XBlocks in
 |---|---|
 | `config.py` | `Settings` read from env and `.env` |
 | `conftest.py` | Per-role login saved to `.auth/`, course setup, `staff_page` / `learner_page` / `studio_api` fixtures |
-| `api/openedx.py` | Setup through HTTP APIs: login, course, unit, enrollment |
-| `pages/` | Page objects: `studio.py` (unit page + legacy editor), `lms.py` (Learning MFE unit), one file per block's markup |
+| `api/openedx.py` | Setup through HTTP APIs: login, course, units, blocks, transcripts, enrollment (`StudioApi`), v2 libraries (`LibraryApi`) |
+| `media.py` | Serves `assets/media/` at `https://media.e2e.test/` through a Playwright route in every context |
+| `pages/` | Page objects: `studio.py` (unit page, legacy editor, library picker), `lms.py` (Learning MFE unit), `library.py` (v2 library), `video_editor.py` (React Video editor, course and library), `video_player.py` (Video player), one file per block's markup |
 | `tests/test_<block>.py` | One test module per block |
+| `tests/video/` | Video tests: `test_player.py` (PL), `test_completion.py` (CP), `test_course_authoring.py` (CU), `test_library_authoring.py` (LB); fixtures in its `conftest.py` |
+| `specs/` | What each block's tests must check, with test IDs |
+| `assets/` | Transcripts, course archives, and the generated clips in `assets/media/` (`scripts/make_media.sh`) |
 
 ## How a run works
 
@@ -41,7 +47,9 @@ reuse. The staff login also prepares the course:
 4. Enroll the learner.
 
 Every test then creates its own uniquely named unit, so runs don't affect each other and the suite can be
-rerun any number of times.
+rerun any number of times. Units share one section > subsection per session, because every block created
+makes Studio reindex the course. Pass `own_subsection=True` to `create_unit` only when a test checks
+subsection state (e.g. completion).
 
 ## Writing tests
 
@@ -55,6 +63,8 @@ rerun any number of times.
 - Mark known bugs with `pytest.mark.xfail(strict=True, reason=...)`, so the test fails once the bug is fixed.
 - A new block that must be enabled in Advanced Settings goes into `StudioApi.ensure_course`.
 - Keep a block's page object in sync with its template in xblocks-core.
+- Video tests: publish with the `publish_video` fixture and open the player with `watch`. Use the local clips
+  (`mp4`, `webm`, `hls`, 6 s long) by default; mark YouTube tests `@pytest.mark.youtube`.
 
 ## Platform gotchas
 
@@ -70,6 +80,29 @@ rerun any number of times.
   init script; keep it.
 - Saving course settings makes Tutor dev reindex the whole course. `ensure_course` saves only when a value
   must change; keep it that way.
+- Studio answers 500, not 404, for a missing course on `/settings/details/`; `course_exists` uses the
+  contentstore REST API instead.
+
+### Video
+
+- The Video editor is a React modal (`Editor Dialog`), not the legacy iframe editor. Its Save and Cancel
+  buttons are named "Save changes and return to learning context" and "Discard changes and return to
+  learning context". Names repeat across sections ("Collapse", "Delete", "Actions dropdown", "Video URL",
+  "Languages"), so go through `VideoEditor.section()` or a transcript row.
+- Transcript rows load after the editor opens; wait on the expected rows, not on the first render.
+- Course transcripts live in edx-val under the block's `edx_video_id`. Uploading with an empty ID creates a
+  new one and orphans earlier transcripts, so `StudioApi.upload_transcript` always sends the current ID.
+  Library transcripts are block assets, uploaded through a short-lived `handler_url`.
+- A library Video is created only on its first Save; transcripts can be added after saving and reopening.
+- Library "Publish Changes (Draft)" opens an inline confirmation; the "Publish" button publishes.
+- A course copy of a library block has no Edit button; override its name with the title edit
+  (`StudioUnitPage.rename_library_copy`).
+- The License select and its option checkboxes have no accessible names; `VideoEditor.license_type` and
+  `license_option()` find them by structure.
+- Player: the position slider moves in 5-second steps; the volume slider is inside an `aria-hidden`
+  container; speed and language menus open on hover. Use `VideoPlayer`'s helpers.
+- The player always contains a hidden "No playable video sources found." element; check it isn't visible.
+- Transcript cues run to 13:40, but the local clips are 6 s, so click-to-seek is tested on YouTube.
 
 ## Debugging failures
 
@@ -79,7 +112,9 @@ rerun any number of times.
 | `Login as ... failed: HTTP 400` | Wrong credentials in `.env`, or the user doesn't exist on the stack. |
 | Page stays blank, test times out | MFE dev servers are slow on first load. Retry or raise `E2E_TIMEOUT_MS`. |
 | Learner sees "course has not started" | Course start is in the future. Setup fixes it if the staff user is global staff. |
-| Setup times out on `POST /settings/details` | Course reindex is slow. Point `.env` at a new `COURSE_RUN`. |
+| Setup times out on `POST /settings/details`, or creating units takes 10 s+ | The course has too many blocks; each create reindexes it. Point `.env` at a new `COURSE_RUN`. |
+| LMS blocks never get `xblock-initialized` | Tutor dev's slow bundles. `LearnerUnitPage.goto` reloads once; a second failure is real. |
+| Studio 500 `ItemNotFoundError` for a just-created parent | Tutor dev race; `StudioApi.create_block` retries it. |
 | Block code changes don't show up | xblocks-core isn't mounted in Tutor, or the dev servers need `tutor dev restart lms cms`. |
 
 - Failed tests keep a trace in `test-results/`: `uv run playwright show-trace test-results/<test>/trace.zip`.

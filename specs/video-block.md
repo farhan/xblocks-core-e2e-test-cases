@@ -1,6 +1,6 @@
 # Spec: Video block e2e tests
 
-Status: draft, 2026-12-17
+Status: implemented 2026-12-18 in `tests/video/` (all IDs below have tests)
 
 What the Video block e2e tests must check, for a course unit and a v2 content library. How to build them
 (page objects, helpers, task split) goes in the plan, not here.
@@ -177,3 +177,16 @@ Other findings:
   creates an external video ID, and the transcript shows in the LMS.
 - Studio answers HTTP 500, not 404, for a course that doesn't exist. `ensure_course` only creates the course
   on a 404, so it fails on a fresh course key. Fix this before the Video tests.
+
+## 8. Bugs found by the tests
+
+| Where | Bug | Test |
+|---|---|---|
+| frontend-app-authoring Video editor | For a new Video, "Show transcript in the video player by default" shows unchecked, but `show_captions` is unset and defaults to True, so learners see the transcript. Unchecking the already-unchecked box saves nothing. | `test_show_transcript_checkbox_matches_the_default` (strict xfail) |
+
+Notes from implementing the spec:
+
+- CU-07 and LB-03 check the replaced transcript through the editor's Download action.
+- PL-05 (click-to-seek) runs on YouTube: the local clips are 6 s, but the transcript cues run to 13:40.
+- LB-08 overrides the name with the title edit on the unit page: a course copy of a library Video has no
+  Edit button. LB-09 syncs through `POST /api/contentstore/v2/downstreams/<key>/sync`.

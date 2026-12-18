@@ -12,7 +12,7 @@ This is a community project. It is not maintained by the Open edX project or Axi
 | | |
 |---|---|
 | Language | Python 3.12+ |
-| Browser automation | [Playwright for Python](https://playwright.dev/python/) (sync API), Chromium |
+| Browser automation | [Playwright for Python](https://playwright.dev/python/) (sync API), in your installed Google Chrome |
 | Test runner | [pytest](https://docs.pytest.org/) with [pytest-playwright](https://playwright.dev/python/docs/test-runners) |
 | Dependencies and virtualenv | [uv](https://docs.astral.sh/uv/) (`pyproject.toml` + `uv.lock`) |
 | Lint and format | [ruff](https://docs.astral.sh/ruff/), same rules as xblocks-core |
@@ -23,6 +23,9 @@ This is a community project. It is not maintained by the Open edX project or Axi
 - A running Open edX stack, such as [Tutor](https://docs.tutor.edly.io/) in dev mode, with a global staff user and a
   learner user.
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
+- [Google Chrome](https://www.google.com/chrome/). The tests run in it because Playwright's bundled Chromium
+  can't play MP4 or HLS video.
+- [ffmpeg](https://ffmpeg.org/), only to regenerate the test video clips (`make media`).
 - A local clone of [xblocks-core](https://github.com/openedx/xblocks-core), if you want to test your own
   changes to the blocks.
 
@@ -52,7 +55,7 @@ Create a virtual environment in `.venv`, using Python 3.12:
 uv venv --python 3.12
 ```
 
-Install the dependencies into it, then download Chromium:
+Install the dependencies into it:
 
 ```sh
 make requirements
@@ -71,6 +74,18 @@ Headless (no browser window):
 
 ```sh
 make test
+```
+
+Without the tests that need youtube.com (offline):
+
+```sh
+uv run pytest -m "not youtube"
+```
+
+Only the Video tests:
+
+```sh
+uv run pytest tests/video
 ```
 
 Headed, to watch the browser:
