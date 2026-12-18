@@ -8,7 +8,9 @@ and a learner uses it in the LMS.
 Covered so far: Word Cloud, and Video (player, completion, course and library authoring, import/export).
 See [`specs/`](specs/) for what each block's tests check.
 
-This is a community project. It is not maintained by the Open edX project or Axim Collaborative.
+A personal project by [farhan](https://github.com/farhan). Test scenarios are worked out agentically, then
+saved as code, so they run deterministically. Re-running them through an AI agent each time would let the
+prompt bias what gets tested; as code, every run checks exactly the same thing.
 
 | | |
 |---|---|
