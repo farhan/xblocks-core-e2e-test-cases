@@ -22,7 +22,7 @@ def subsection_complete(page: Page, settings: Settings, subsection_name: str) ->
 
 def test_watching_to_the_end_completes_the_video(publish_video, watch, learner_page, settings):
     """CP-01: watching the clip to the end sends completion once, and the outline shows it complete."""
-    published = publish_video("CP-01", "mp4")
+    published = publish_video("CP-01", "mp4", own_subsection=True)
     completions = []
     learner_page.on(
         "requestfinished",
@@ -44,7 +44,7 @@ def test_watching_to_the_end_completes_the_video(publish_video, watch, learner_p
 
 def test_partial_watch_does_not_complete(publish_video, watch, learner_page, settings):
     """CP-02: stopping before 95% sends no completion, and the outline shows it incomplete."""
-    published = publish_video("CP-02", "mp4")
+    published = publish_video("CP-02", "mp4", own_subsection=True)
     completions = []
     learner_page.on(
         "request", lambda request: completions.append(request) if "publish_completion" in request.url else None

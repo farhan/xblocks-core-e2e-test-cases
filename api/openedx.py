@@ -9,6 +9,7 @@ browser context's request client, so cookies are shared with its pages.
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import ClassVar
 
 from playwright.sync_api import APIResponse, BrowserContext
 
@@ -138,11 +139,27 @@ class StudioApi:
                 return _check(response, f"Create {category}").json()["locator"]
             self.context.request.get(f"{self.base}/xblock/{parent}", headers={"Accept": "application/json"})
 
-    def create_unit(self, name: str) -> str:
-        """Create section > subsection > unit and return the unit's usage key."""
-        section = self.create_block(self.settings.course_usage_key, "chapter", f"{name} section")
-        subsection = self.create_block(section, "sequential", f"{name} subsection")
-        return self.create_block(subsection, "vertical", name)
+    # One section > subsection per test session (per course), shared by the units of all tests.
+    # Each create makes Studio reindex the course, so fewer blocks keep runs fast.
+    _session_subsection: ClassVar[dict[str, str]] = {}
+
+    def create_unit(self, name: str, own_subsection: bool = False) -> str:
+        """
+        Create a unit and return its usage key.
+
+        Units go in a subsection shared by the whole test session. With ``own_subsection``,
+        the unit gets its own section > subsection, named ``"<name> section"`` and
+        ``"<name> subsection"`` (e.g. to check subsection completion).
+        """
+        key = self.settings.course_key
+        if own_subsection or key not in self._session_subsection:
+            label = name if own_subsection else f"E2E session {datetime.now():%Y-%m-%d %H:%M:%S}"
+            section = self.create_block(self.settings.course_usage_key, "chapter", f"{label} section")
+            subsection = self.create_block(section, "sequential", f"{label} subsection")
+            if own_subsection:
+                return self.create_block(subsection, "vertical", name)
+            self._session_subsection[key] = subsection
+        return self.create_block(self._session_subsection[key], "vertical", name)
 
     def get_block(self, usage_key: str) -> dict:
         """The block's fields as Studio stores them (``metadata``, ``data``, ...)."""

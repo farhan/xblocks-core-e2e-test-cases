@@ -61,9 +61,15 @@ def publish_video(studio_api: StudioApi) -> Callable[..., PublishedVideo]:
     ``publish_video("Name", "mp4", transcripts=["en", "fr"], download_video=True)``
     """
 
-    def publish(name: str, source: str, transcripts: tuple[str, ...] | list[str] = (), **fields) -> PublishedVideo:
+    def publish(
+        name: str,
+        source: str,
+        transcripts: tuple[str, ...] | list[str] = (),
+        own_subsection: bool = False,
+        **fields,
+    ) -> PublishedVideo:
         display_name = unique(name)
-        unit = studio_api.create_unit(display_name)
+        unit = studio_api.create_unit(display_name, own_subsection=own_subsection)
         video = studio_api.create_video(unit, display_name, **SOURCES[source], **fields)
         studio_api.upload_transcripts(video, {language: TRANSCRIPTS[language] for language in transcripts})
         studio_api.publish(unit)
