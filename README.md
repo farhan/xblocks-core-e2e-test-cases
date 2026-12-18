@@ -1,4 +1,4 @@
-# xblocks-core e2e test cases <a href="https://playwright.dev/python/"><img src="https://playwright.dev/img/playwright-logo.svg" alt="Playwright" height="32"></a>
+# xblocks-core e2e test cases <a href="https://playwright.dev/python/"><img src="https://playwright.dev/img/playwright-logo.svg" alt="Playwright" height="48"></a>
 
 ![E2E tests](https://img.shields.io/badge/E2E-browser_tests-8A2BE2?logo=testinglibrary&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-Python-2EAD33)
