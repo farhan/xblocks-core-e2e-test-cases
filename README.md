@@ -2,11 +2,8 @@
 
 ![E2E tests](https://img.shields.io/badge/E2E-browser_tests-8A2BE2?logo=testinglibrary&logoColor=white)
 <a href="https://playwright.dev/python/"><img src="https://playwright.dev/img/playwright-logo.svg" alt="Playwright logo" height="20"> <img src="https://img.shields.io/badge/Playwright-Python-2EAD33" alt="Playwright"></a>
-![pytest](https://img.shields.io/badge/pytest-tests-0A9EDC?logo=pytest&logoColor=white)
-![Google Chrome](https://img.shields.io/badge/Google_Chrome-browser-4285F4?logo=googlechrome&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![uv](https://img.shields.io/badge/uv-managed-DE5FE9?logo=uv&logoColor=white)
-![Open edX](https://img.shields.io/badge/Open_edX-xblocks--core-002B4D)
 ![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
 
 End-to-end browser tests for the XBlocks in [openedx/xblocks-core](https://github.com/openedx/xblocks-core).
@@ -61,9 +58,9 @@ precedence over it. The test course is created on the first run.
 
 ## Helpful commands
 
-<img src="https://www.google.com/chrome/static/images/chrome-logo-m100.svg" alt="browser" width="16"> opens a browser window you can watch · ⏳ slow (runs many tests, or slows each step down)
+<img src="https://cdn.simpleicons.org/gnometerminal/6e7781" alt="headless" width="16"> headless, in the terminal · <img src="https://www.google.com/chrome/static/images/chrome-logo-m100.svg" alt="browser" width="16"> opens a browser window you can watch · ⏳ slow (runs many tests, or slows each step down)
 
-⏳ Run every test, headless (about 10 minutes):
+<img src="https://cdn.simpleicons.org/gnometerminal/6e7781" alt="headless" width="16"> ⏳ Run every test, headless (about 10 minutes):
 
 ```sh
 make test
@@ -75,19 +72,19 @@ make test
 make test-headed
 ```
 
-⏳ Only the Video tests:
+<img src="https://cdn.simpleicons.org/gnometerminal/6e7781" alt="headless" width="16"> ⏳ Only the Video tests:
 
 ```sh
 uv run pytest tests/video
 ```
 
-One test, by name:
+<img src="https://cdn.simpleicons.org/gnometerminal/6e7781" alt="headless" width="16"> One test, by name:
 
 ```sh
 uv run pytest -k test_handout
 ```
 
-⏳ Skip the tests that need youtube.com (offline):
+<img src="https://cdn.simpleicons.org/gnometerminal/6e7781" alt="headless" width="16"> ⏳ Skip the tests that need youtube.com (offline):
 
 ```sh
 uv run pytest -m "not youtube"
