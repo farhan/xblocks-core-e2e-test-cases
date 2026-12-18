@@ -42,7 +42,8 @@ def settings() -> Settings:
     return settings
 
 
-def _prepare(context: BrowserContext, settings: Settings) -> BrowserContext:
+def prepare_context(context: BrowserContext, settings: Settings) -> BrowserContext:
+    """Timeouts, the hidden debug toolbar and local media for a new browser context."""
     context.set_default_timeout(settings.timeout_ms)
     context.add_init_script(HIDE_DEBUG_TOOLBAR)
     serve_media(context)
@@ -52,7 +53,7 @@ def _prepare(context: BrowserContext, settings: Settings) -> BrowserContext:
 @pytest.fixture(scope="session")
 def staff_storage_state(browser: Browser, settings: Settings) -> str:
     """Log in as staff (LMS and Studio) and make sure the course is ready."""
-    context = _prepare(browser.new_context(), settings)
+    context = prepare_context(browser.new_context(), settings)
     login(context, settings, settings.staff)
     login_studio(context, settings)
     StudioApi(context, settings).ensure_course(ADVANCED_MODULES)
@@ -65,7 +66,7 @@ def staff_storage_state(browser: Browser, settings: Settings) -> str:
 @pytest.fixture(scope="session")
 def learner_storage_state(browser: Browser, settings: Settings, staff_storage_state: str) -> str:
     """Log in as the learner and enroll in the course (which the staff fixture created)."""
-    context = _prepare(browser.new_context(), settings)
+    context = prepare_context(browser.new_context(), settings)
     login(context, settings, settings.learner)
     enroll(context, settings)
     path = AUTH_DIR / "learner.json"
@@ -76,12 +77,12 @@ def learner_storage_state(browser: Browser, settings: Settings, staff_storage_st
 
 @pytest.fixture
 def staff_page(new_context, settings: Settings, staff_storage_state: str) -> Page:
-    return _prepare(new_context(storage_state=staff_storage_state), settings).new_page()
+    return prepare_context(new_context(storage_state=staff_storage_state), settings).new_page()
 
 
 @pytest.fixture
 def learner_page(new_context, settings: Settings, learner_storage_state: str) -> Page:
-    return _prepare(new_context(storage_state=learner_storage_state), settings).new_page()
+    return prepare_context(new_context(storage_state=learner_storage_state), settings).new_page()
 
 
 @pytest.fixture

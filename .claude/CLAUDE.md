@@ -32,7 +32,7 @@ Playwright end-to-end tests, in Python, for the XBlocks in
 | `media.py` | Serves `assets/media/` at `https://media.e2e.test/` through a Playwright route in every context |
 | `pages/` | Page objects: `studio.py` (unit page, legacy editor, library picker), `lms.py` (Learning MFE unit), `library.py` (v2 library), `video_editor.py` (React Video editor, course and library), `video_player.py` (Video player), one file per block's markup |
 | `tests/test_<block>.py` | One test module per block |
-| `tests/video/` | Video tests: `test_player.py` (PL), `test_completion.py` (CP), `test_course_authoring.py` (CU), `test_library_authoring.py` (LB); fixtures in its `conftest.py` |
+| `tests/video/` | Video tests: `test_player.py` (PL), `test_completion.py` (CP), `test_course_authoring.py` (CU), `test_library_authoring.py` (LB), `test_import_export.py` (IM, one module-scoped import → export → re-import round trip of a patched Demo Course); fixtures in its `conftest.py` |
 | `specs/` | What each block's tests must check, with test IDs |
 | `assets/` | Transcripts, course archives, and the generated clips in `assets/media/` (`scripts/make_media.sh`) |
 
@@ -103,6 +103,9 @@ subsection state (e.g. completion).
   container; speed and language menus open on hover. Use `VideoPlayer`'s helpers.
 - The player always contains a hidden "No playable video sources found." element; check it isn't visible.
 - Transcript cues run to 13:40, but the local clips are 6 s, so click-to-seek is tested on YouTube.
+- Course import (`StudioApi.import_course`) runs inline in Tutor dev and can leave the LMS block cache with
+  only the course root. Publish the course root after an import (`api.publish(settings.course_usage_key)`).
+- The import/export tests patch `assets/test-courses/Demo Course.tar.gz` at run time; don't edit the archive.
 
 ## Debugging failures
 

@@ -30,7 +30,6 @@ In scope:
 Out of scope (later specs):
 
 - Copy/paste between units.
-- OLX import/export and the course archives in `assets/test-courses/`.
 - XBlock asides.
 - Thumbnail upload (needs a VAL video ID and `allowThumbnailUpload`), social sharing, the video gallery
   ("Select video") flow, and the video bumper.
@@ -145,6 +144,30 @@ Run each of PL-01 to PL-03 once per format: YouTube, MP4, WebM, HLS.
 |---|---|---|
 | CP-01 | Watch a short local clip to the end (or past 95%) | A `publish_completion` request with `completion: 1.0` succeeds once; the unit shows as complete and course progress updates |
 | CP-02 | Watch only the first part, then leave | No completion is sent |
+
+### 5.5 Import and export (one round trip)
+
+Setup, done once per module: patch `assets/test-courses/Demo Course.tar.gz` in a temp folder, import it into
+new course **A**, export A, import that export into new course **B**. IM-01 to IM-04 run on both A and B.
+
+The patch adds:
+
+- a `<handout src="/static/effectivemanagementpandemicguide.pdf"/>` to one Video (xblocks-core#376: such videos
+  were dropped on import);
+- a `<handout>` given as the archive's own `asset-v1:Lifelong+Demo101+2022…` key to another Video (it must be
+  repointed to the target course);
+- an inline `<video …>` element inside a vertical, next to the archive's pointer `<video url_name="…"/>` elements.
+
+| ID | Test | Expected |
+|---|---|---|
+| IM-01 | All Videos imported; the YouTube Video's English transcript shows in the LMS player | 6 Videos; cue 1 is "You probably don't realize" |
+| IM-02 | The `/static/` handout Video | It exists, and the learner's "Download Handout" serves this course's PDF |
+| IM-03 | The `asset-v1:` handout Video | Its handout points at the target course, and the download works |
+| IM-04 | Pointer and inline Videos | Both exist with their display names and sources |
+| IM-05 | Round trip | Every Video's OLX in A's export equals B's export |
+
+Checked 2026-12-18: all pass with xblocks-core#376; on xblocks-core `main` (without it) the `/static/` handout
+Video is dropped on import, so IM-01, IM-02, IM-04 and IM-05 fail.
 
 ## 6. Conventions
 

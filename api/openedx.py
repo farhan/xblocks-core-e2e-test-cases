@@ -6,6 +6,7 @@ and keeps each test focused on the flow it actually checks. All calls use the
 browser context's request client, so cookies are shared with its pages.
 """
 
+import time
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -214,6 +215,43 @@ class StudioApi:
     def sync_from_library(self, usage_key: str) -> None:
         """Pull the latest published library version into a course copy (keeps course-side overrides)."""
         self._post(f"/api/contentstore/v2/downstreams/{usage_key}/sync", {}, f"Sync {usage_key}")
+
+    def _wait(self, status_path: str, field: str, done: int, action: str, timeout: float) -> dict:
+        """Poll a Studio import/export status URL until ``field`` reaches ``done``; fail on a negative status."""
+        deadline = time.monotonic() + timeout
+        while True:
+            body = _check(self._get(status_path), f"{action} status").json()
+            status = body.get(field, 0)
+            if status == done:
+                return body
+            if status < 0:
+                raise RuntimeError(f"{action} failed at stage {-status}: {body}")
+            if time.monotonic() > deadline:
+                raise RuntimeError(f"{action} did not finish in {timeout:.0f} s: {body}")
+            time.sleep(2)  # polling a server-side task, not waiting on the UI
+
+    def import_course(self, archive: Path, timeout: float = 600) -> None:
+        """Import an OLX ``.tar.gz`` into this course (replacing its content) and wait until it's done."""
+        key = self.settings.course_key
+        response = self.context.request.post(
+            f"{self.base}/import/{key}",
+            multipart={
+                "course-data": {"name": archive.name, "mimeType": "application/gzip", "buffer": archive.read_bytes()}
+            },
+            headers=_csrf_headers(self.context, self.base),
+            timeout=timeout * 1000,
+        )
+        _check(response, f"Upload {archive.name}")
+        self._wait(f"/import_status/{key}/{archive.name}", "ImportStatus", 4, f"Import into {key}", timeout)
+
+    def export_course(self, destination: Path, timeout: float = 600) -> Path:
+        """Export this course as an OLX ``.tar.gz`` to ``destination`` and return it."""
+        key = self.settings.course_key
+        self._post(f"/export/{key}", {}, f"Start export of {key}")
+        output = self._wait(f"/export_status/{key}", "ExportStatus", 3, f"Export of {key}", timeout)["ExportOutput"]
+        url = output if output.startswith("http") else f"{self.base}{output}"
+        destination.write_bytes(_check(self.context.request.get(url), f"Download export of {key}").body())
+        return destination
 
 
 class LibraryApi:
