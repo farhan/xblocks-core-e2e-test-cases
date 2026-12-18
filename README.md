@@ -1,7 +1,7 @@
 # xblocks-core e2e test cases
 
 ![E2E tests](https://img.shields.io/badge/E2E-browser_tests-8A2BE2?logo=testinglibrary&logoColor=white)
-<a href="https://playwright.dev/python/"><img src="https://playwright.dev/img/playwright-logo.svg" alt="Playwright" height="20"></a>
+<a href="https://playwright.dev/python/"><img src="https://playwright.dev/img/playwright-logo.svg" alt="Playwright logo" height="20"> <img src="https://img.shields.io/badge/Playwright-Python-2EAD33" alt="Playwright"></a>
 ![pytest](https://img.shields.io/badge/pytest-tests-0A9EDC?logo=pytest&logoColor=white)
 ![Google Chrome](https://img.shields.io/badge/Google_Chrome-browser-4285F4?logo=googlechrome&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
@@ -61,7 +61,7 @@ precedence over it. The test course is created on the first run.
 
 ## Helpful commands
 
-<img src="https://cdn.simpleicons.org/googlechrome" alt="browser" width="16"> opens a browser window you can watch · ⏳ slow (runs many tests, or slows each step down)
+<img src="https://www.google.com/chrome/static/images/chrome-logo-m100.svg" alt="browser" width="16"> opens a browser window you can watch · ⏳ slow (runs many tests, or slows each step down)
 
 ⏳ Run every test, headless (about 10 minutes):
 
@@ -69,7 +69,7 @@ precedence over it. The test course is created on the first run.
 make test
 ```
 
-<img src="https://cdn.simpleicons.org/googlechrome" alt="browser" width="16"> ⏳ Watch the browser, slowed down so you can follow each step:
+<img src="https://www.google.com/chrome/static/images/chrome-logo-m100.svg" alt="browser" width="16"> ⏳ Watch the browser, slowed down so you can follow each step:
 
 ```sh
 make test-headed
@@ -93,13 +93,13 @@ uv run pytest -k test_handout
 uv run pytest -m "not youtube"
 ```
 
-<img src="https://cdn.simpleicons.org/googlechrome" alt="browser" width="16"> Step through a test with the Playwright Inspector:
+<img src="https://www.google.com/chrome/static/images/chrome-logo-m100.svg" alt="browser" width="16"> Step through a test with the Playwright Inspector:
 
 ```sh
 PWDEBUG=1 uv run pytest -k test_handout
 ```
 
-<img src="https://cdn.simpleicons.org/googlechrome" alt="browser" width="16"> Open the trace of a failed test (traces are kept in `test-results/`):
+<img src="https://www.google.com/chrome/static/images/chrome-logo-m100.svg" alt="browser" width="16"> Open the trace of a failed test (traces are kept in `test-results/`):
 
 ```sh
 ls test-results/
