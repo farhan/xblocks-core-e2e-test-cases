@@ -1,7 +1,7 @@
-# xblocks-core e2e test cases
+# xblocks-core e2e test cases <a href="https://playwright.dev/python/"><img src="https://playwright.dev/img/playwright-logo.svg" alt="Playwright" height="32"></a>
 
 ![E2E tests](https://img.shields.io/badge/E2E-browser_tests-8A2BE2?logo=testinglibrary&logoColor=white)
-<a href="https://playwright.dev/python/"><img src="https://playwright.dev/img/playwright-logo.svg" alt="Playwright logo" height="20"> <img src="https://img.shields.io/badge/Playwright-Python-2EAD33" alt="Playwright"></a>
+![Playwright](https://img.shields.io/badge/Playwright-Python-2EAD33)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![uv](https://img.shields.io/badge/uv-managed-DE5FE9?logo=uv&logoColor=white)
 ![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
@@ -58,7 +58,11 @@ precedence over it. The test course is created on the first run.
 
 ## Helpful commands
 
-<img src="https://cdn.simpleicons.org/gnometerminal/6e7781" alt="headless" width="16"> headless, in the terminal · <img src="https://www.google.com/chrome/static/images/chrome-logo-m100.svg" alt="browser" width="16"> opens a browser window you can watch · ⏳ slow (runs many tests, or slows each step down)
+| Icon | Meaning |
+|---|---|
+| <img src="https://cdn.simpleicons.org/gnometerminal/6e7781" alt="headless" width="16"> | Headless, in the terminal |
+| <img src="https://www.google.com/chrome/static/images/chrome-logo-m100.svg" alt="browser" width="16"> | Opens a browser window you can watch |
+| ⏳ | Slow: runs many tests, or slows each step down |
 
 <img src="https://cdn.simpleicons.org/gnometerminal/6e7781" alt="headless" width="16"> ⏳ Run every test, headless (about 10 minutes):
 
