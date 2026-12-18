@@ -10,6 +10,7 @@ import re
 from playwright.sync_api import FrameLocator, Locator, Page, expect
 
 from config import Settings
+from pages.video_editor import VideoEditor
 
 
 class StudioUnitPage:
@@ -34,6 +35,19 @@ class StudioUnitPage:
         usage_key = created.value.json()["locator"]
         self.reload_preview(usage_key)
         return usage_key
+
+    def add_video(self) -> tuple[str, VideoEditor]:
+        """Add a Video ("Add Component: Video"); return its usage key and the editor that opens."""
+        with self.page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/xblock/")) as created:
+            self.page.get_by_role("button", name="Add Component: Video").click()
+        assert created.value.ok, f"Adding a Video failed: HTTP {created.value.status}"
+        return created.value.json()["locator"], VideoEditor(self.page)
+
+    def edit_video(self, usage_key: str) -> VideoEditor:
+        """Open the Video editor of a block in the preview."""
+        # The edit button is icon-only (no accessible name), so match it by its usage key.
+        self.preview.locator(f'button.edit-button[data-usage-id="{usage_key}"]').click()
+        return VideoEditor(self.page)
 
     def block(self, usage_key: str) -> Locator:
         """The rendered view of one block in the preview."""
