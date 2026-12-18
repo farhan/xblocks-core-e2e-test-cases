@@ -210,3 +210,72 @@ class StudioApi:
         """Add a published library block (``lb:...``) to ``unit``; return the course copy's usage key."""
         data = {"parent_locator": unit, "library_content_key": library_block, "category": library_block.split(":")[3]}
         return self._post("/xblock/", data, f"Add {library_block}")["locator"]
+
+    def sync_from_library(self, usage_key: str) -> None:
+        """Pull the latest published library version into a course copy (keeps course-side overrides)."""
+        self._post(f"/api/contentstore/v2/downstreams/{usage_key}/sync", {}, f"Sync {usage_key}")
+
+
+class LibraryApi:
+    """v2 content library endpoints (Studio), used by a context already logged in to Studio."""
+
+    def __init__(self, context: BrowserContext, settings: Settings):
+        self.context = context
+        self.settings = settings
+        self.base = settings.studio_url
+
+    def _send(self, method: str, path: str, action: str, **kwargs) -> APIResponse:
+        response = self.context.request.fetch(
+            f"{self.base}{path}", method=method, headers=_csrf_headers(self.context, self.base), **kwargs
+        )
+        return _check(response, action)
+
+    def create_library(self, slug: str, title: str) -> str:
+        """Create a library in the course's org and return its key (``lib:ORG:SLUG``)."""
+        data = {"org": self.settings.course_org, "slug": slug, "title": title, "description": ""}
+        return self._send("POST", "/api/libraries/v2/", "Create library", data=data).json()["id"]
+
+    def create_block(self, library: str, block_type: str, slug: str) -> str:
+        """Create a draft block and return its key (``lb:ORG:SLUG:TYPE:ID``)."""
+        data = {"block_type": block_type, "definition_id": slug}
+        response = self._send("POST", f"/api/libraries/v2/{library}/blocks/", f"Create {block_type}", data=data)
+        return response.json()["id"]
+
+    def update_block(self, block: str, metadata: dict) -> None:
+        self._send("POST", f"/api/xblock/v2/xblocks/{block}/fields/", f"Update {block}", data={"metadata": metadata})
+
+    def create_video(self, library: str, slug: str, display_name: str, **metadata) -> str:
+        block = self.create_block(library, "video", slug)
+        self.update_block(block, {"display_name": display_name, **metadata})
+        return block
+
+    def upload_transcript(self, block: str, language: str, path: Path) -> None:
+        """Upload an SRT transcript; library transcripts are stored as the block's static assets."""
+        # The handler URL carries a short-lived token, so fetch a fresh one for each request.
+        handler = self._send(
+            "GET", f"/api/xblock/v2/xblocks/{block}/handler_url/studio_transcript/", "Get transcript handler"
+        ).json()["handler_url"]
+        response = self.context.request.post(
+            f"{handler}translation",
+            multipart={
+                "file": {"name": path.name, "mimeType": "application/x-subrip", "buffer": path.read_bytes()},
+                "edx_video_id": "",
+                "language_code": language,
+                "new_language_code": language,
+            },
+            headers=_csrf_headers(self.context, self.base),
+        )
+        _check(response, f"Upload {language} library transcript")
+
+    def upload_transcripts(self, block: str, transcripts: dict[str, Path]) -> None:
+        for language, path in transcripts.items():
+            self.upload_transcript(block, language, path)
+
+    def publish(self, block: str) -> None:
+        self._send("POST", f"/api/libraries/v2/blocks/{block}/publish/", f"Publish {block}")
+
+    def get_block(self, block: str) -> dict:
+        response = self.context.request.get(
+            f"{self.base}/api/libraries/v2/blocks/{block}/", headers={"Accept": "application/json"}
+        )
+        return _check(response, f"Read {block}").json()

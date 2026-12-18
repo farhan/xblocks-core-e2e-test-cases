@@ -11,7 +11,7 @@ from typing import NamedTuple
 import pytest
 from playwright.sync_api import Page
 
-from api.openedx import StudioApi
+from api.openedx import LibraryApi, StudioApi
 from config import Settings
 from media import CLIPS
 from pages.lms import LearnerUnitPage
@@ -103,3 +103,17 @@ def course_unit(studio_api: StudioApi, staff_page: Page, settings: Settings) -> 
         return CourseUnit(key, StudioUnitPage(staff_page, settings).goto(key))
 
     return open_unit
+
+
+class Library(NamedTuple):
+    key: str
+    title: str
+    api: LibraryApi
+
+
+@pytest.fixture
+def library(staff_page: Page, settings: Settings) -> Library:
+    """A new, empty v2 content library in the course's org."""
+    api = LibraryApi(staff_page.context, settings)
+    title = unique("E2E Video library")
+    return Library(api.create_library(f"e2e-{uuid.uuid4().hex[:10]}", title), title, api)

@@ -132,10 +132,13 @@ class VideoEditor:
         return self
 
     def download_transcript(self, language_name: str) -> str:
-        """Download a transcript from the editor and return its text."""
-        with self.page.expect_download() as download:
-            self._transcript_action(language_name, "Download").click()
-        return Path(download.value.path()).read_text(encoding="utf-8")
+        """Return the text served by a transcript's "Download" action (a link to the transcript handler)."""
+        link = self._transcript_action(language_name, "Download")
+        # In a library the link's handler URL loads asynchronously; wait until it's there.
+        expect(link).to_have_attribute("href", re.compile(r"studio_transcript/translation"))
+        response = self.page.request.get(link.evaluate("e => e.href"))  # absolute, resolved by the browser
+        assert response.ok, f"Downloading the {language_name} transcript failed: HTTP {response.status}"
+        return response.text()
 
     def delete_transcript(self, language_name: str) -> "VideoEditor":
         self._transcript_action(language_name, "Delete").click()

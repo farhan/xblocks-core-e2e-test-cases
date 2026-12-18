@@ -6,6 +6,7 @@ and the legacy editor opens a second iframe (``/xblock/<id>/action/edit``).
 """
 
 import re
+from urllib.parse import unquote
 
 from playwright.sync_api import FrameLocator, Locator, Page, expect
 
@@ -42,6 +43,39 @@ class StudioUnitPage:
             self.page.get_by_role("button", name="Add Component: Video").click()
         assert created.value.ok, f"Adding a Video failed: HTTP {created.value.status}"
         return created.value.json()["locator"], VideoEditor(self.page)
+
+    def add_from_library(self, library_title: str, component_name: str) -> str:
+        """Add a published library component with the "Library Content" picker; return its usage key."""
+        self.page.get_by_role("button", name="Add Component: Library Content").click()
+        picker = self.page.get_by_role("dialog", name="Select component")
+        search = picker.get_by_role("searchbox", name="search")
+        search.fill(library_title)
+        search.press("Enter")
+        # The library radios are visually hidden behind cards; click the library's title.
+        picker.get_by_text(library_title, exact=True).click()
+        expect(picker.get_by_role("heading", name=library_title)).to_be_visible()
+        card = picker.locator(".pgn__card").filter(has_text=component_name)
+        with self.page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/xblock/")) as added:
+            card.get_by_role("button", name="Add").click()
+        assert added.value.ok, f"Adding {component_name} from the library failed: HTTP {added.value.status}"
+        expect(picker).to_be_hidden()
+        usage_key = added.value.json()["locator"]
+        self.reload_preview(usage_key)
+        return usage_key
+
+    def rename_library_copy(self, usage_key: str, name: str) -> None:
+        """Override the display name of a library-linked component in the course (title edit in place)."""
+        wrapper = self.preview.locator(f'.studio-xblock-wrapper[data-locator="{usage_key}"]')
+        # Library-linked components have no Edit button; their title edit button has no accessible name.
+        wrapper.locator("button.title-edit-button").click()
+        field = wrapper.get_by_role("textbox")
+        field.fill(name)
+        with self.page.expect_response(
+            lambda r: r.request.method == "POST" and unquote(r.url).endswith(f"/xblock/{usage_key}")
+        ) as saved:
+            field.press("Enter")
+        assert saved.value.ok, f"Renaming {usage_key} failed: HTTP {saved.value.status}"
+        self.reload_preview(usage_key)
 
     def edit_video(self, usage_key: str) -> VideoEditor:
         """Open the Video editor of a block in the preview."""
