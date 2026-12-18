@@ -5,9 +5,10 @@ They drive a real Open edX stack (for example a local [Tutor](https://docs.tutor
 install) the way an author and a learner would: an author adds a block in Studio, edits and publishes it,
 and a learner uses it in the LMS.
 
-This is a community project. It is not maintained by the Open edX project or Axim Collaborative.
+Covered so far: Word Cloud, and Video (player, completion, course and library authoring, import/export).
+See [`specs/`](specs/) for what each block's tests check.
 
-## Language and tools
+This is a community project. It is not maintained by the Open edX project or Axim Collaborative.
 
 | | |
 |---|---|
@@ -18,68 +19,47 @@ This is a community project. It is not maintained by the Open edX project or Axi
 | Lint and format | [ruff](https://docs.astral.sh/ruff/), same rules as xblocks-core |
 | Settings | `.env` file read with [python-dotenv](https://pypi.org/project/python-dotenv/) |
 
-## Requirements
+## Run the tests on your machine
 
-- A running Open edX stack, such as [Tutor](https://docs.tutor.edly.io/) in dev mode, with a global staff user and a
-  learner user.
-- [uv](https://docs.astral.sh/uv/getting-started/installation/)
-- [Google Chrome](https://www.google.com/chrome/). The tests run in it because Playwright's bundled Chromium
-  can't play MP4 or HLS video.
-- [ffmpeg](https://ffmpeg.org/), only to regenerate the test video clips (`make media`).
-- A local clone of [xblocks-core](https://github.com/openedx/xblocks-core), if you want to test your own
-  changes to the blocks.
+You need:
 
-## 1. Configure `.env`
+- A running Open edX stack, such as Tutor in dev mode, with a **global staff** user and a **learner** user.
+  To test your own changes to the blocks, mount your xblocks-core clone in it
+  (`tutor mounts add /path/to/xblocks-core`).
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) and [Google Chrome](https://www.google.com/chrome/).
+  The tests run in Chrome because Playwright's bundled Chromium can't play MP4 or HLS video.
+
+Then:
 
 ```sh
+git clone https://github.com/farhan/xblocks-core-e2e-test-cases.git
+cd xblocks-core-e2e-test-cases
+uv venv --python 3.12
+make requirements
 cp .env.example .env
 ```
 
-Fill in the usernames and passwords of a global staff user and a learner on your stack, and change the URLs
-if your stack doesn't use the Tutor defaults. `.env` is git-ignored, so each machine keeps its own copy. Real environment variables take
-precedence over it.
+In `.env`, set the two users the tests log in as:
 
-| Variable | Purpose |
-|---|---|
-| `LMS_URL`, `STUDIO_URL`, `AUTHORING_MFE_URL` | Service URLs, without a trailing slash |
-| `STAFF_USERNAME`, `STAFF_PASSWORD` | Global staff user that creates the course and components |
-| `LEARNER_USERNAME`, `LEARNER_PASSWORD` | Learner who enrolls and uses the blocks |
-| `COURSE_ORG`, `COURSE_NUMBER`, `COURSE_RUN`, `COURSE_NAME` | Course used by the tests. Created on the first run. |
-| `E2E_TIMEOUT_MS` | Timeout for actions and assertions (default `30000`) |
+- `STAFF_USERNAME`, `STAFF_PASSWORD`
+- `LEARNER_USERNAME`, `LEARNER_PASSWORD`
 
-## 2. Install
+The other values in [`.env.example`](.env.example) (URLs, test course, timeout) already match a local Tutor
+dev stack. Change them only if yours differs. `.env` is git-ignored, and real environment variables take
+precedence over it. The test course is created on the first run.
 
-Create a virtual environment in `.venv`, using Python 3.12:
+## Helpful commands
 
-```sh
-uv venv --python 3.12
-```
-
-Install the dependencies into it:
-
-```sh
-make requirements
-```
-
-`uv run <command>` always uses `.venv`, so you don't need to activate it. To run commands without the
-`uv run` prefix, activate it in your shell:
-
-```sh
-source .venv/bin/activate
-```
-
-## 3. Run
-
-Headless (no browser window):
+Run every test, headless:
 
 ```sh
 make test
 ```
 
-Without the tests that need youtube.com (offline):
+Watch the browser, slowed down so you can follow each step:
 
 ```sh
-uv run pytest -m "not youtube"
+make test-headed
 ```
 
 Only the Video tests:
@@ -88,48 +68,46 @@ Only the Video tests:
 uv run pytest tests/video
 ```
 
-Headed, to watch the browser:
-
-```sh
-uv run pytest --headed
-```
-
-Headed and slowed down, to follow each step live:
-
-```sh
-make test-headed
-```
-
-`make test-headed` waits 500 ms between actions. Pick your own delay with `--slowmo`:
-
-```sh
-uv run pytest --headed --slowmo 1000
-```
-
 One test, by name:
 
 ```sh
-uv run pytest -k word_cloud
+uv run pytest -k test_handout
 ```
 
-Step through the test with the Playwright Inspector:
+Skip the tests that need youtube.com (offline):
 
 ```sh
-PWDEBUG=1 uv run pytest
+uv run pytest -m "not youtube"
 ```
 
-Open the trace of a failed test:
+Step through a test with the Playwright Inspector:
 
 ```sh
-uv run playwright show-trace test-results/<test>/trace.zip
+PWDEBUG=1 uv run pytest -k test_handout
 ```
 
-Other targets: `make quality` (ruff lint and format check), `make format`, `make upgrade` (refresh
-`uv.lock`). Run `make` to list them.
+Open the trace of a failed test (traces are kept in `test-results/`):
+
+```sh
+ls test-results/
+uv run playwright show-trace "test-results/<folder>/trace.zip"
+```
+
+Check and fix lint and formatting:
+
+```sh
+make quality
+make format
+```
+
+Run `make` to list every target. `uv run <command>` uses `.venv` without activating it.
+
+Some tests are expected to fail because of known bugs outside xblocks-core; they show as `x` (xfailed).
+See [known-ignorable-tests.txt](known-ignorable-tests.txt).
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Test data sources and licenses are in [assets/README.md](assets/README.md).
 
 ## License
 
