@@ -1,5 +1,14 @@
 # xblocks-core e2e test cases
 
+![E2E tests](https://img.shields.io/badge/E2E-browser_tests-8A2BE2?logo=testinglibrary&logoColor=white)
+<a href="https://playwright.dev/python/"><img src="https://playwright.dev/img/playwright-logo.svg" alt="Playwright" height="20"></a>
+![pytest](https://img.shields.io/badge/pytest-tests-0A9EDC?logo=pytest&logoColor=white)
+![Google Chrome](https://img.shields.io/badge/Google_Chrome-browser-4285F4?logo=googlechrome&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
+![uv](https://img.shields.io/badge/uv-managed-DE5FE9?logo=uv&logoColor=white)
+![Open edX](https://img.shields.io/badge/Open_edX-xblocks--core-002B4D)
+![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
+
 End-to-end browser tests for the XBlocks in [openedx/xblocks-core](https://github.com/openedx/xblocks-core).
 They drive a real Open edX stack (for example a local [Tutor](https://docs.tutor.edly.io/) `tutor dev`
 install) the way an author and a learner would: an author adds a block in Studio, edits and publishes it,
@@ -52,19 +61,21 @@ precedence over it. The test course is created on the first run.
 
 ## Helpful commands
 
-Run every test, headless:
+<img src="https://cdn.simpleicons.org/googlechrome" alt="browser" width="16"> opens a browser window you can watch · ⏳ slow (runs many tests, or slows each step down)
+
+⏳ Run every test, headless (about 10 minutes):
 
 ```sh
 make test
 ```
 
-Watch the browser, slowed down so you can follow each step:
+<img src="https://cdn.simpleicons.org/googlechrome" alt="browser" width="16"> ⏳ Watch the browser, slowed down so you can follow each step:
 
 ```sh
 make test-headed
 ```
 
-Only the Video tests:
+⏳ Only the Video tests:
 
 ```sh
 uv run pytest tests/video
@@ -76,19 +87,19 @@ One test, by name:
 uv run pytest -k test_handout
 ```
 
-Skip the tests that need youtube.com (offline):
+⏳ Skip the tests that need youtube.com (offline):
 
 ```sh
 uv run pytest -m "not youtube"
 ```
 
-Step through a test with the Playwright Inspector:
+<img src="https://cdn.simpleicons.org/googlechrome" alt="browser" width="16"> Step through a test with the Playwright Inspector:
 
 ```sh
 PWDEBUG=1 uv run pytest -k test_handout
 ```
 
-Open the trace of a failed test (traces are kept in `test-results/`):
+<img src="https://cdn.simpleicons.org/googlechrome" alt="browser" width="16"> Open the trace of a failed test (traces are kept in `test-results/`):
 
 ```sh
 ls test-results/
