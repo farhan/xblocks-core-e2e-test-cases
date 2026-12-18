@@ -1,0 +1,36 @@
+Known ignorable tests
+=====================
+
+Tests that fail because of a bug outside xblocks-core (and outside the PRs under test).
+They are marked pytest.mark.xfail(strict=True), so a run shows them as "x" (xfailed), not as failures.
+Ignore them when judging a PR. Once the upstream bug is fixed, strict mode turns the pass into a
+failure: then remove the xfail marker and the entry below.
+
+
+1. tests/video/test_course_authoring.py::test_show_transcript_checkbox_matches_the_default
+   ----------------------------------------------------------------------------------------
+   Status:    xfail (strict), expected to fail
+   Repo:      openedx/frontend-app-authoring (Studio Video editor), not xblocks-core
+   Since:     2026-12-18
+
+   Why it fails:
+     For a new Video, the editor shows "Show transcript in the video player by default" unchecked,
+     but the block's show_captions field is unset and defaults to True, so learners see the transcript.
+     The editor reads only explicitly set fields from the block metadata, so the missing field loads
+     as undefined, which the checkbox shows as unchecked.
+
+   Where (frontend-app-authoring):
+     src/editors/containers/VideoEditor/data/loadVideo.ts
+       rawVideoData = block?.metadata ?? {}                              (only set fields)
+       showTranscriptByDefault: rawVideoData.show_captions               (undefined -> unchecked)
+
+   Likely fix:
+     showTranscriptByDefault: rawVideoData.show_captions ?? true
+
+   Side effect for authors:
+     Unchecking the already-unchecked box saves nothing, so the transcript still shows.
+     Workaround: check the box, then uncheck it (sends an explicit false).
+     tests/video/test_course_authoring.py::test_transcript_settings does that and passes.
+
+   Run only this test:
+     uv run pytest "tests/video/test_course_authoring.py::test_show_transcript_checkbox_matches_the_default" -rx
