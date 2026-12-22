@@ -30,8 +30,9 @@ Playwright end-to-end tests, in Python, for the XBlocks in
 | `conftest.py` | Per-role login saved to `.auth/`, course setup, `staff_page` / `learner_page` / `studio_api` fixtures |
 | `api/openedx.py` | Setup through HTTP APIs: login, course, units, blocks, transcripts, enrollment (`StudioApi`), v2 libraries (`LibraryApi`) |
 | `media.py` | Serves `assets/media/` at `https://media.e2e.test/` through a Playwright route in every context |
-| `pages/` | Page objects: `studio.py` (unit page, legacy editor, library picker), `lms.py` (Learning MFE unit), `library.py` (v2 library), `video_editor.py` (React Video editor, course and library), `video_player.py` (Video player), one file per block's markup |
+| `pages/` | Page objects: `studio.py` (unit page, legacy editor, library picker), `lms.py` (Learning MFE unit), `library.py` (v2 library), `video_editor.py` (React Video editor, course and library), `video_player.py` (Video player), `annotatable.py` (Annotatable view and editor, course and library), one file per block's markup |
 | `tests/test_<block>.py` | One test module per block |
+| `tests/annotatable/` | Annotatable tests: `test_player.py` (AN), `test_course_authoring.py` (CU), `test_library_authoring.py` (LB); fixtures in its `conftest.py` |
 | `tests/video/` | Video tests: `test_player.py` (PL), `test_completion.py` (CP), `test_course_authoring.py` (CU), `test_library_authoring.py` (LB), `test_import_export.py` (IM, one module-scoped import → export → re-import round trip of a patched Demo Course); fixtures in its `conftest.py` |
 | `specs/` | What each block's tests must check, with test IDs |
 | `assets/` | Transcripts, course archives, and the generated clips in `assets/media/` (`scripts/make_media.sh`) |
@@ -82,6 +83,19 @@ subsection state (e.g. completion).
   must change; keep it that way.
 - Studio answers 500, not 404, for a missing course on `/settings/details/`; `course_exists` uses the
   contentstore REST API instead.
+
+### Annotatable
+
+- The course editor is the legacy iframe modal; its "Editor" and "Settings" are links, "Edit Title" a button
+  whose field is an unnamed textbox in the modal heading. The XML box is CodeMirror in courses (use
+  `AnnotatableEditor.set_xml`), a plain textarea in v2 libraries (`studio_view` embed, "Edit component").
+- Studio hides the Clear button while the name is the default: assert `to_have_count(0)`, not "inactive".
+  Studio stores the name a block is created with; `unit_with_block` resets it with `display_name: null`.
+- The learner's language is set to English in setup (`set_language`); toggle text is matched in English.
+- The tooltip shows on "click mouseenter" and hides on "click mouseleave", so hover; a click shows then hides it.
+- The library save URL ends with `/submit_studio_edits/`. The library editor iframe sometimes loads blank on
+  Tutor dev; `LibraryPage.edit_annotatable` reloads once.
+- CU-02..04, 06..11 and LB-01..04 test xblocks-core#387 and fail on a build without it.
 
 ### Video
 

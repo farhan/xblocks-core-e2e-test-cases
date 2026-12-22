@@ -1,6 +1,6 @@
 # Spec: Annotatable block e2e tests
 
-Status: draft 2026-12-22 (not implemented yet)
+Status: implemented 2026-12-22 in `tests/annotatable/` (all IDs below have tests)
 
 What the Annotatable block e2e tests must check, for a course unit and a v2 content library. How to build
 them (page objects, helpers, task split) goes in the plan, not here. Same shape as
@@ -62,7 +62,7 @@ A second XML with different words is used for the edit tests, so a save is visib
 | CU-06 | Rename and change the XML in one save | Both are saved | yes |
 | CU-07 | Clear after a rename, save | Name is "Annotation" again | yes |
 | CU-08 | Save a whitespace-only XML | Old XML is kept, annotations still shown | yes |
-| CU-09 | Cancel after edits | Nothing saved | no |
+| CU-09 | Rename and edit the XML, then Cancel | Nothing saved | yes (the rename step) |
 | CU-10 | Rename with "Edit Title", then save the editor | New name kept | yes |
 | CU-11 | Publish | Learner sees the new name and content | yes |
 

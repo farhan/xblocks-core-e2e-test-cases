@@ -85,7 +85,7 @@ class AnnotatableEditor:
         return self._code_mirror.evaluate("e => e.CodeMirror.getValue()")
 
     def set_xml(self, xml: str) -> "AnnotatableEditor":
-        self.open_editor_tab()
+        # The Editor tab is the default one, so don't click it: older builds have no tabs at all.
         if self.is_library:
             self._textarea.fill(xml)
         else:

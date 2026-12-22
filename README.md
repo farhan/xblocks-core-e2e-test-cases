@@ -11,7 +11,7 @@ They drive a real Open edX stack (for example a local [Tutor](https://docs.tutor
 install) the way an author and a learner would: an author adds a block in Studio, edits and publishes it,
 and a learner uses it in the LMS.
 
-Covered so far: Word Cloud, and Video (player, completion, course and library authoring, import/export).
+Covered so far: Word Cloud, Video (player, completion, course and library authoring, import/export), and Annotatable (learner view, course and library authoring).
 See [`specs/`](specs/) for what each block's tests check.
 
 A personal project by [farhan](https://github.com/farhan). Test scenarios are worked out agentically, then
