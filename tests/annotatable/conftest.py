@@ -1,12 +1,16 @@
 """Shared setup for the Annotatable tests: sample XML and a helper that publishes a block through the API."""
 
+import uuid
 from collections.abc import Callable
 from typing import NamedTuple
 
 import pytest
+from playwright.sync_api import Page
 
-from api.openedx import StudioApi
-from tests.video.conftest import unique
+from api.openedx import LibraryApi, StudioApi
+from config import Settings
+from pages.studio import StudioUnitPage
+from tests.video.conftest import Library, unique
 
 # Two annotated words with different highlight colors, plus instructions.
 XML = (
@@ -47,3 +51,44 @@ def publish_annotatable(studio_api: StudioApi) -> Callable[..., PublishedAnnotat
         return PublishedAnnotatable(unit, block, display_name)
 
     return publish
+
+
+class CourseUnit(NamedTuple):
+    key: str
+    page: StudioUnitPage
+
+
+@pytest.fixture
+def course_unit(studio_api: StudioApi, staff_page: Page, settings: Settings) -> Callable[[str], CourseUnit]:
+    """Create an empty unit and open it in Studio: ``course_unit("CU-01")``."""
+
+    def open_unit(name: str) -> CourseUnit:
+        key = studio_api.create_unit(unique(name))
+        return CourseUnit(key, StudioUnitPage(staff_page, settings).goto(key))
+
+    return open_unit
+
+
+@pytest.fixture
+def unit_with_block(
+    studio_api: StudioApi, staff_page: Page, settings: Settings
+) -> Callable[..., tuple[StudioUnitPage, str]]:
+    """A unit holding one unpublished Annotatable, open in Studio: ``unit_with_block("CU-04")`` → (page, key)."""
+
+    def open_unit(name: str, xml: str = XML, **metadata) -> tuple[StudioUnitPage, str]:
+        unit = studio_api.create_unit(unique(name))
+        block = studio_api.create_block(unit, "annotatable", "Annotation")
+        # Studio stores the name it creates a block with; null resets it, like the editor's Clear button.
+        metadata = {"display_name": None, **metadata}
+        studio_api._post(f"/xblock/{block}", {"data": xml, "metadata": metadata}, f"Set {block}")
+        return StudioUnitPage(staff_page, settings).goto(unit), block
+
+    return open_unit
+
+
+@pytest.fixture
+def library(staff_page: Page, settings: Settings) -> Library:
+    """A new, empty v2 content library in the course's org."""
+    api = LibraryApi(staff_page.context, settings)
+    title = unique("E2E Annotatable library")
+    return Library(api.create_library(f"e2e-{uuid.uuid4().hex[:10]}", title), title, api)

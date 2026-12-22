@@ -11,6 +11,7 @@ from urllib.parse import unquote
 from playwright.sync_api import FrameLocator, Locator, Page, expect
 
 from config import Settings
+from pages.annotatable import AnnotatableEditor
 from pages.video_editor import VideoEditor
 
 
@@ -76,6 +77,16 @@ class StudioUnitPage:
             field.press("Enter")
         assert saved.value.ok, f"Renaming {usage_key} failed: HTTP {saved.value.status}"
         self.reload_preview(usage_key)
+
+    def edit_annotatable(self, usage_key: str) -> "AnnotatableEditor":
+        """Open the Annotatable editor of a block in the preview."""
+        editor = self.edit(usage_key)
+        return AnnotatableEditor(
+            self.page,
+            self.page.frame_locator(editor.IFRAME),
+            on_saved=lambda: self.reload_preview(usage_key),
+            iframe=self.page.locator(editor.IFRAME),
+        )
 
     def edit_video(self, usage_key: str) -> VideoEditor:
         """Open the Video editor of a block in the preview."""

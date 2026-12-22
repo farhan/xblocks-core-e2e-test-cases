@@ -10,6 +10,7 @@ import re
 from playwright.sync_api import Locator, Page, expect
 
 from config import Settings
+from pages.annotatable import AnnotatableEditor
 from pages.video_editor import VideoEditor
 
 
@@ -54,6 +55,26 @@ class LibraryPage:
         self.open_component(block)
         self.page.get_by_role("button", name="Edit component").click()
         return VideoEditor(self.page)
+
+    def edit_annotatable(self, block: str) -> AnnotatableEditor:
+        """Open the Annotatable editor (the ``studio_view`` embed) of a library component."""
+        editor = self._open_annotatable_editor(block)
+        try:
+            expect(editor.save_link).to_be_visible(timeout=15_000)
+        except AssertionError:
+            # Tutor dev now and then leaves the editor iframe blank (a slow dev bundle); one reload
+            # recovers it. A second failure is a real failure.
+            editor = self._open_annotatable_editor(block)
+            expect(editor.save_link).to_be_visible()
+        return editor
+
+    def _open_annotatable_editor(self, block: str) -> AnnotatableEditor:
+        self.page.goto("about:blank")
+        self.open_component(block)
+        self.page.get_by_role("button", name="Edit component").click()
+        return AnnotatableEditor(
+            self.page, self.page.frame_locator('iframe[src*="/embed/studio_view"]'), is_library=True
+        )
 
     def publish(self, block: str) -> None:
         """Publish one component's draft from its sidebar ("Publish Changes" → "Publish")."""
