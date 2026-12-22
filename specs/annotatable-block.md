@@ -71,7 +71,7 @@ A second XML with different words is used for the edit tests, so a save is visib
 | ID | Test | Expected |
 |---|---|---|
 | AN-01 | Open the unit | Title, "Instructions" section and both annotated words are shown |
-| AN-02 | Click an annotated word | Tooltip shows its title and comment; click elsewhere closes it |
+| AN-02 | Hover an annotated word | Tooltip shows its title and comment; moving away closes it |
 | AN-03 | "Hide Annotations" / "Show Annotations" | Highlights are removed and restored; link text switches |
 | AN-04 | "Collapse Instructions" / "Expand Instructions" | Instructions hide and show |
 | AN-05 | Highlight colors | `yellow` and `blue` spans get `highlight-yellow` and `highlight-blue` |

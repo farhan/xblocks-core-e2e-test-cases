@@ -63,6 +63,18 @@ def enroll(context: BrowserContext, settings: Settings) -> None:
     )
 
 
+def set_language(context: BrowserContext, settings: Settings, user: User, language: str = "en") -> None:
+    """Set the logged-in user's language preference, so tests can match UI text (idempotent)."""
+    _check(
+        context.request.patch(
+            f"{settings.lms_url}/api/user/v1/preferences/{user.username}",
+            data={"pref-lang": language},
+            headers={**_csrf_headers(context, settings.lms_url), "Content-Type": "application/merge-patch+json"},
+        ),
+        f"Set language {language}",
+    )
+
+
 class StudioApi:
     """Studio JSON endpoints, used by a context already logged in to Studio."""
 

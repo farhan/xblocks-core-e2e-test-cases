@@ -11,7 +11,7 @@ Fixtures for the e2e suite: tests against a real Open edX stack (e.g. tutor dev)
 import pytest
 from playwright.sync_api import Browser, BrowserContext, Page, expect
 
-from api.openedx import StudioApi, enroll, login, login_studio
+from api.openedx import StudioApi, enroll, login, login_studio, set_language
 from config import AUTH_DIR, Settings
 from media import serve_media
 
@@ -69,6 +69,8 @@ def learner_storage_state(browser: Browser, settings: Settings, staff_storage_st
     context = prepare_context(browser.new_context(), settings)
     login(context, settings, settings.learner)
     enroll(context, settings)
+    # The learner's account language can be anything (e.g. Ukrainian); the tests match English text.
+    set_language(context, settings, settings.learner, "en")
     path = AUTH_DIR / "learner.json"
     context.storage_state(path=path)
     context.close()
