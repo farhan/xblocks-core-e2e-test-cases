@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 # Block types the tests use that must be in Advanced Settings → Advanced Module List.
-ADVANCED_MODULES = ("word_cloud",)
+ADVANCED_MODULES = ("word_cloud", "annotatable")
 
 
 @pytest.fixture(scope="session")
