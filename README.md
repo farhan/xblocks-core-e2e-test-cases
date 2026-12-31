@@ -11,7 +11,14 @@ They drive a real Open edX stack (for example a local [Tutor](https://docs.tutor
 install) the way an author and a learner would: an author adds a block in Studio, edits and publishes it,
 and a learner uses it in the LMS.
 
-Covered so far: Word Cloud, Video (player, completion, course and library authoring, import/export), and Annotatable (learner view, course and library authoring).
+Covered so far:
+
+- **Every extracted block** (Annotatable, Discussion, HTML, LTI, Poll, Problem, Video, Word Cloud): add, edit,
+  copy, delete, publish, completion, libraries, and import/export, with the same tests for each block.
+- **Problem:** grading of every problem type, settings and buttons, and the visual, Markdown and advanced editors.
+- **Video:** player, completion, course and library authoring, import/export.
+- **Annotatable** and **Word Cloud:** the learner view and authoring.
+
 See [`specs/`](specs/) for what each block's tests check.
 
 A personal project by [farhan](https://github.com/farhan). Test scenarios are worked out agentically, then
@@ -64,7 +71,7 @@ precedence over it. The test course is created on the first run.
 | <img src="https://www.google.com/chrome/static/images/chrome-logo-m100.svg" alt="browser" width="16"> | Opens a browser window you can watch |
 | ⏳ | Slow: runs many tests, or slows each step down |
 
-<img src="https://cdn.simpleicons.org/gnometerminal/6e7781" alt="headless" width="16"> ⏳ Run every test, headless (about 10 minutes):
+<img src="https://cdn.simpleicons.org/gnometerminal/6e7781" alt="headless" width="16"> ⏳ Run every test, headless (about an hour on Tutor dev):
 
 ```sh
 make test
@@ -80,6 +87,12 @@ make test-headed
 
 ```sh
 uv run pytest tests/video
+```
+
+<img src="https://cdn.simpleicons.org/gnometerminal/6e7781" alt="headless" width="16"> ⏳ The generic tests for one block (leave out `--block` for every block):
+
+```sh
+uv run pytest tests/generic --block problem
 ```
 
 <img src="https://cdn.simpleicons.org/gnometerminal/6e7781" alt="headless" width="16"> One test, by name:
@@ -116,8 +129,17 @@ make format
 
 Run `make` to list every target. `uv run <command>` uses `.venv` without activating it.
 
-Some tests are expected to fail because of known bugs outside xblocks-core; they show as `x` (xfailed).
-See [known-ignorable-tests.txt](known-ignorable-tests.txt).
+Some tests are expected to fail because of known bugs; they show as `x` (xfailed) with a link to the bug. The
+bugs outside xblocks-core are in [known-ignorable-tests.txt](known-ignorable-tests.txt).
+
+Tests that need something your stack doesn't have are skipped with the reason (`uv run pytest -rs`). The
+largest group is Problems with Python scripts, which need a code sandbox that plain Tutor doesn't have.
+
+To run parts of the suite at the same time, give each run its own course, saved logins and output folder:
+
+```sh
+COURSE_RUN=part1 E2E_AUTH_DIR=.auth/part1 uv run pytest tests/generic --output test-results/part1
+```
 
 ## Contributing
 

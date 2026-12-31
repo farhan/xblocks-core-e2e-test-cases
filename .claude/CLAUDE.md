@@ -30,10 +30,12 @@ Playwright end-to-end tests, in Python, for the XBlocks in
 | `conftest.py` | Per-role login saved to `.auth/`, course setup, `staff_page` / `learner_page` / `studio_api` fixtures |
 | `api/openedx.py` | Setup through HTTP APIs: login, course, units, blocks, transcripts, enrollment (`StudioApi`), v2 libraries (`LibraryApi`) |
 | `media.py` | Serves `assets/media/` at `https://media.e2e.test/` through a Playwright route in every context |
-| `pages/` | Page objects: `studio.py` (unit page, legacy editor, library picker), `lms.py` (Learning MFE unit), `library.py` (v2 library), `video_editor.py` (React Video editor, course and library), `video_player.py` (Video player), `annotatable.py` (Annotatable view and editor, course and library), one file per block's markup |
+| `pages/` | Page objects: `studio.py` (unit page, legacy editor, library picker), `lms.py` (Learning MFE unit), `library.py` (v2 library), `video_editor.py` (React Video editor, course and library), `video_player.py` (Video player), `problem.py` and `problem_editor.py` (Problem), `mfe_editor.py` (what the React editors share, and the Text editor), `annotatable.py` (Annotatable view and editor, course and library), one file per block's markup |
 | `tests/test_<block>.py` | One test module per block |
+| `tests/generic/` | Tests every extracted block must pass, run once per `BlockSpec` in `blocks.py` (`--block <type>` picks blocks): `test_course.py` (GC), `test_library.py` (GL), `test_olx.py` (GO) |
+| `tests/problem/` | Problem tests: `test_learner_cases.py` (log cases as data in `cases.py`), `test_learner_behavior.py` (PB, problems in `behaviors.py`), `test_authoring.py` (PA); `course.py` builds the course that holds them all |
 | `tests/annotatable/` | Annotatable tests: `test_player.py` (AN), `test_course_authoring.py` (CU), `test_library_authoring.py` (LB); fixtures in its `conftest.py` |
-| `tests/video/` | Video tests: `test_player.py` (PL), `test_completion.py` (CP), `test_course_authoring.py` (CU), `test_library_authoring.py` (LB), `test_import_export.py` (IM, one module-scoped import → export → re-import round trip of a patched Demo Course); fixtures in its `conftest.py` |
+| `tests/video/` | Video tests: `test_player.py` (PL), `test_completion.py` (CP), `test_course_authoring.py` (CU), `test_library_authoring.py` (LB), `test_more_cases.py` (VX), `test_import_export.py` (IM, one module-scoped import → export → re-import round trip of a patched Demo Course); fixtures in its `conftest.py` |
 | `specs/` | What each block's tests must check, with test IDs |
 | `assets/` | Transcripts, course archives, and the generated clips in `assets/media/` (`scripts/make_media.sh`) |
 
@@ -63,6 +65,9 @@ subsection state (e.g. completion).
 - Each test creates its own uniquely named unit (`studio_api.create_unit(...)`), so runs stay independent.
 - Mark known bugs with `pytest.mark.xfail(strict=True, reason=...)`, so the test fails once the bug is fixed.
 - A new block that must be enabled in Advanced Settings goes into `StudioApi.ensure_course`.
+- A flow every block has belongs in `tests/generic/`; add a new block there with a `BlockSpec` first.
+- In a test of an open bug, use `xfail(strict=True, raises=AssertionError)` and keep setup failures out of it
+  (`precondition()` in `test_learner_behavior.py`), so a broken setup can't pass as the expected failure.
 - Keep a block's page object in sync with its template in xblocks-core.
 - Video tests: publish with the `publish_video` fixture and open the player with `watch`. Use the local clips
   (`mp4`, `webm`, `hls`, 6 s long) by default; mark YouTube tests `@pytest.mark.youtube`.
@@ -77,12 +82,31 @@ subsection state (e.g. completion).
 - Studio's legacy editor dialog reports as hidden while its content shows. Wait on its heading instead.
 - `get_by_role` ignores hidden elements, so check `to_have_count(0)` rather than `to_be_hidden()` on `.first`.
 - Studio's per-component Edit button has no accessible name. `StudioUnitPage.edit` matches it with CSS.
+- The Learning MFE tells a block what is on screen only while the page scrolls. A block completed by viewing needs
+  its top and its bottom seen, so scroll both ways (GC-10).
+- "Edit Title" in the legacy editor saves in its own request. Wait for it before saving the content, or the content
+  can be lost (CU-10).
 - Tutor dev's Django Debug Toolbar (`#djDebug`) covers controls in iframes. `conftest.py` hides it with an
   init script; keep it.
 - Saving course settings makes Tutor dev reindex the whole course. `ensure_course` saves only when a value
   must change; keep it that way.
 - Studio answers 500, not 404, for a missing course on `/settings/details/`; `course_exists` uses the
   contentstore REST API instead.
+
+- The library editor of legacy forms (Word Cloud, LTI) attaches its script on the iframe's `load` event; a click
+  on Save before that does nothing. `LibrarySettingsEditor` waits for it.
+
+### Problem
+
+- Problem tests use the bare LMS page `/xblock/<key>` (`LearnerBlockPage`), which is much faster than the MFE.
+- The result message shows only right after a submission. After a reload, check the score (`expect_score`).
+- Scores print as "1/1" or "1.0/1.0"; `expect_score` accepts both.
+- In the visual editor, enter feedback after the correct answers are set (`set_answers` does): changing the
+  correct answer drops feedback (PA-08).
+- A new numerical problem starts with a tolerance of 5, so 41 is correct for 42.
+- Python in problems needs a sandbox; use the `python_sandbox` fixture so the test skips without one.
+- Course HTML files are served with `Content-Security-Policy: sandbox`, so Custom JavaScript problems can't run
+  unless `course_assets.allow_unsafe_asset_rendering` is on for the course.
 
 ### Annotatable
 
