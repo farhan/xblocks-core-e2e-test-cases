@@ -27,9 +27,10 @@ In scope:
 - LMS learner view: playback, player controls, transcripts, downloads, completion.
 - Formats: YouTube, YouTube with transcripts, MP4, WebM, HLS.
 
+Copy/paste, duplicate and delete are in [`generic-block.md`](generic-block.md).
+
 Out of scope (later specs):
 
-- Copy/paste between units.
 - XBlock asides.
 - Thumbnail upload (needs a VAL video ID and `allowThumbnailUpload`), social sharing, the video gallery
   ("Select video") flow, and the video bumper.
@@ -168,6 +169,17 @@ The patch adds:
 
 Checked 2026-12-18: all pass with xblocks-core#376; on xblocks-core `main` (without it) the `/static/` handout
 Video is dropped on import, so IM-01, IM-02, IM-04 and IM-05 fail.
+
+### 5.6 Other cases from the manual test doc (`test_more_cases.py`)
+
+| ID | Test | Expected |
+|---|---|---|
+| VX-01 | Save a new Video without changing anything | It keeps its default name and shows a player |
+| VX-02 | Upload a file that isn't a transcript | The editor shows an error and nothing is stored |
+| VX-03 | Change the source URL of a published Video | Learners get the new source |
+| VX-04 | Pause, and reload | The player resumes at the same position |
+| VX-05 | Read the Video through the course blocks API | It lists the transcripts and the HLS source ([open bug](https://github.com/openedx/xblocks-core/issues/397)) |
+| VX-06 | Open the public and embedded views | No download links ([open bug](https://github.com/openedx/xblocks-core/issues/397)); skipped unless public video sharing is on |
 
 ## 6. Conventions
 
