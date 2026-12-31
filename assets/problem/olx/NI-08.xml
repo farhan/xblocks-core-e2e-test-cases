@@ -1,0 +1,7 @@
+<problem>
+  <numericalresponse answer="100" partial_credit="close">
+    <label>What is the boiling point of water in Celsius?</label>
+    <formulaequationinput/>
+    <responseparam type="tolerance" default="1" partial_range="5"/>
+  </numericalresponse>
+</problem>

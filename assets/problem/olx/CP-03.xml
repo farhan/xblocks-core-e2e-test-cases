@@ -1,0 +1,32 @@
+<problem>
+<script type="loncapa/python">
+<![CDATA[
+import random
+
+# Generate random variables
+x1 = random.randint(1, 50)
+x2 = random.randint(1, 50)
+correct_sum = x1 + x2
+
+def check_random_sum(expect, ans):
+    try:
+        return int(ans) == int(expect)
+    except ValueError:
+        return False
+]]>
+</script>
+
+<p>What is $x1 + $x2 ?</p>
+
+<!-- We pass the dynamic python variable 'correct_sum' into the expect attribute -->
+<customresponse cfn="check_random_sum" expect="$correct_sum">
+    <textline size="20" label="Sum"/>
+</customresponse>
+
+<solution>
+    <div class="detailed-solution">
+        <p>Explanation</p>
+        <p>The correct answer is the sum of the two displayed numbers: $correct_sum.</p>
+    </div>
+</solution>
+</problem>

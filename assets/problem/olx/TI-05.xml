@@ -1,0 +1,8 @@
+<problem>
+    <stringresponse answer="OpenEdX" type="cs">
+        <label>Enter the case-sensitive platform name "OpenEdX":</label>
+        <textline size="20" />
+        <correcthint>Correct! You respected the capitalization.</correcthint>
+        <stringequalhint answer="openedx">Incorrect. Check your capitalization.</stringequalhint>
+    </stringresponse>
+</problem>

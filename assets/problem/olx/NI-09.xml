@@ -1,0 +1,12 @@
+<problem>
+  <script type="loncapa/python">
+import math
+a = 3
+b = 4
+c = math.sqrt(a**2 + b**2)
+  </script>
+  <numericalresponse answer="$c">
+    <label>If a right triangle has sides of length 3 and 4, what is the length of the hypotenuse?</label>
+    <formulaequationinput />
+  </numericalresponse>
+</problem>

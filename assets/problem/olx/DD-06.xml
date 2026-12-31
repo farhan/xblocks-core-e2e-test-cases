@@ -1,0 +1,6 @@
+<problem>
+  <optionresponse>
+    <label>What type of data is 'Age' in whole years?</label>
+    <optioninput options="('Nominal','Discrete','Continuous')" correct="Discrete"></optioninput>
+  </optionresponse>
+</problem>

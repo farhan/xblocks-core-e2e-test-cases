@@ -1,0 +1,23 @@
+<problem>
+    <customresponse cfn="check_color">
+        <script type="loncapa/python">
+<![CDATA[
+import json
+def check_color(expect, ans):
+    response = json.loads(ans)
+    # The answer is just the color string ID
+    return json.loads(response["answer"]) == "green"
+]]>
+        </script>
+        <jsinput
+            gradefn="ColorPicker.getGrade"
+            get_statefn="ColorPicker.getState"
+            set_statefn="ColorPicker.setState"
+            initial_state='{"color": null}'
+            width="400"
+            height="150"
+            html_file="/static/colors.html"
+            title="Color Picker Problem"
+            sop="false"/>
+    </customresponse>
+</problem>

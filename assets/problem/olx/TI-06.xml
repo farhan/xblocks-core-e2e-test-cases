@@ -1,0 +1,7 @@
+<problem>
+    <stringresponse answer="Color \w+" type="regexp">
+        <label>Type a phrase starting with "Color " followed by any color name.</label>
+        <textline size="40" />
+        <hint>Example: Color Blue</hint>
+    </stringresponse>
+</problem>

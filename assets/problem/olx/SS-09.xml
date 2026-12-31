@@ -1,0 +1,14 @@
+<problem>
+  <multiplechoiceresponse>
+    <label>What is the capital of France?</label>
+    <choicegroup type="MultipleChoice">
+      <choice correct="false">London</choice>
+      <choice correct="true">Paris</choice>
+      <choice correct="false">Berlin</choice>
+    </choicegroup>
+  </multiplechoiceresponse>
+  <demandhint>
+    <hint>It is known as the City of Light.</hint>
+    <hint>It contains the Eiffel Tower.</hint>
+  </demandhint>
+</problem>

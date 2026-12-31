@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<title>Colors</title>
+<button data-color="red">Red</button> <button data-color="green">Green</button> <button data-color="blue">Blue</button>
+<!-- The LMS serves this library for pages in sop="false" problems, which answer the block's calls through it. -->
+<script src="/static/js/capa/src/jschannel.js"></script>
+<script>
+  var ColorPicker = (function () {
+    var color = null;
+    function pick(value) {
+      color = value;
+      document.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.color === color); });
+    }
+    document.addEventListener('click', function (e) { if (e.target.dataset.color) { pick(e.target.dataset.color); } });
+    return {
+      getGrade: function () { return JSON.stringify(color); },
+      getState: function () { return JSON.stringify({ color: color }); },
+      setState: function (json) { pick(JSON.parse(json).color); },
+    };
+  })();
+  var channel = Channel.build({ window: window.parent, origin: '*', scope: 'JSInput' });
+  channel.bind('getGrade', function () { return ColorPicker.getGrade(); });
+  channel.bind('getState', function () { return ColorPicker.getState(); });
+  channel.bind('setState', function (transaction, state) { ColorPicker.setState(state); });
+</script>

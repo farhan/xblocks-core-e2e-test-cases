@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<title>Dropdown</title>
+<select id="choice" aria-label="Choice"></select>
+<!-- The LMS serves this library for pages in sop="false" problems, which answer the block's calls through it. -->
+<script src="/static/js/capa/src/jschannel.js"></script>
+<script>
+  var DropdownProblem = (function () {
+    var select = document.getElementById('choice');
+    return {
+      getGrade: function () { return JSON.stringify(select.value); },
+      getState: function () {
+        var choices = Array.from(select.options).map(function (o) { return o.value; }).filter(Boolean);
+        return JSON.stringify({ selected: select.value, availableChoices: choices });
+      },
+      setState: function (json) {
+        var state = JSON.parse(json);
+        select.replaceChildren.apply(select, [''].concat(state.availableChoices).map(function (c) { return new Option(c, c); }));
+        select.value = state.selected;
+      },
+    };
+  })();
+  var channel = Channel.build({ window: window.parent, origin: '*', scope: 'JSInput' });
+  channel.bind('getGrade', function () { return DropdownProblem.getGrade(); });
+  channel.bind('getState', function () { return DropdownProblem.getState(); });
+  channel.bind('setState', function (transaction, state) { DropdownProblem.setState(state); });
+</script>

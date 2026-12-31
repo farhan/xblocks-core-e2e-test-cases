@@ -1,0 +1,14 @@
+<problem>
+    <formularesponse type="ci" samples="A,omega,t@1,0,0:10,10,10#10" answer="A*sin(omega*t)">
+        <label>Enter the equation for a simple harmonic wave with amplitude A and angular frequency omega at time t.</label>
+        <description>Enter 'omega' for \(\omega\). Case insensitive.</description>
+        <responseparam type="tolerance" default="0.01"/>
+        <textline math="1" inline="1"/>
+    </formularesponse>
+    <solution>
+        <div class="detailed-solution">
+            <p>Explanation</p>
+            <p>The wave equation is \( x(t) = A \sin(\omega t) \).</p>
+        </div>
+    </solution>
+</problem>

@@ -1,0 +1,16 @@
+<problem>
+  <optionresponse>
+    <label>Select the largest planet in our solar system.</label>
+    <optioninput options="('Earth','Mars','Jupiter','Saturn')" correct="Jupiter"></optioninput>
+    <solution>
+      <div class="detailed-solution">
+        <p>Explanation</p>
+        <p>Jupiter is the largest planet, with a mass one-thousandth that of the Sun.</p>
+      </div>
+    </solution>
+  </optionresponse>
+  <demandhint>
+    <hint>It is a Gas Giant.</hint>
+    <hint>It has a Great Red Spot.</hint>
+  </demandhint>
+</problem>

@@ -1,0 +1,13 @@
+<problem>
+  <optionresponse>
+    <label>Is a tomato a fruit or a vegetable?</label>
+    <optioninput>
+      <option correct="True">Fruit
+        <optionhint label="Botany Fact">Correct! Botanically, it is a fruit because it has seeds.</optionhint>
+      </option>
+      <option correct="False">Vegetable
+        <optionhint label="Common Misconception">Culinary use treats it as a vegetable, but botanically it is not.</optionhint>
+      </option>
+    </optioninput>
+  </optionresponse>
+</problem>

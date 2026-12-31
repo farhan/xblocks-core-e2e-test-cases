@@ -1,0 +1,11 @@
+<problem>
+  <multiplechoiceresponse partial_credit="points">
+    <label>Which of the following is strictly a vegetable?</label>
+    <choicegroup type="MultipleChoice">
+      <choice correct="false">Apple</choice>
+      <choice correct="false">Pumpkin</choice>
+      <choice correct="true">Potato</choice>
+      <choice correct="partial" point_value="0.25">Tomato</choice>
+    </choicegroup>
+  </multiplechoiceresponse>
+</problem>

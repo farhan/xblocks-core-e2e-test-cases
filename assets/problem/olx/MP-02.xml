@@ -1,0 +1,22 @@
+<problem display_name="French Basics" max_attempts="5">
+    <p><strong>Question 1:</strong></p>
+    <optionresponse>
+        <label>The capital of France is:</label>
+        <optioninput options="('London','Berlin','Paris')" correct="Paris"/>
+    </optionresponse>
+
+    <p><strong>Question 2:</strong></p>
+    <stringresponse answer="Bonjour" type="ci">
+        <label>How do you say "Hello" in French?</label>
+        <textline size="20"/>
+    </stringresponse>
+
+    <p><strong>Question 3:</strong></p>
+    <multiplechoiceresponse>
+        <label>Is French a Romance language?</label>
+        <choicegroup type="MultipleChoice">
+            <choice correct="true">Yes</choice>
+            <choice correct="false">No</choice>
+        </choicegroup>
+    </multiplechoiceresponse>
+</problem>

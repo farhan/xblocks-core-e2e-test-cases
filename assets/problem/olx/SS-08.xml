@@ -1,0 +1,21 @@
+<problem>
+  <multiplechoiceresponse targeted-feedback="">
+    <label>Identify the primary color.</label>
+    <choicegroup type="MultipleChoice">
+      <choice correct="false" explanation-id="feedback1">Green</choice>
+      <choice correct="true" explanation-id="correct">Red</choice>
+      <choice correct="false" explanation-id="feedback2">Orange</choice>
+    </choicegroup>
+    <solution explanation-id="correct">
+      <div class="detailed-solution"><p>Red is a primary color.</p></div>
+    </solution>
+  </multiplechoiceresponse>
+  <targetedfeedbackset>
+    <targetedfeedback explanation-id="feedback1">
+      <div class="detailed-targeted-feedback"><p>Green is a secondary color (Blue + Yellow).</p></div>
+    </targetedfeedback>
+    <targetedfeedback explanation-id="feedback2">
+      <div class="detailed-targeted-feedback"><p>Orange is a secondary color (Red + Yellow).</p></div>
+    </targetedfeedback>
+  </targetedfeedbackset>
+</problem>

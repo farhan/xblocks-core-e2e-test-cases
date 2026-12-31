@@ -1,0 +1,6 @@
+<problem>
+  <numericalresponse answer="9.8">
+    <label>What is the acceleration due to gravity on Earth?</label>
+    <formulaequationinput trailing_text="m/s^2" />
+  </numericalresponse>
+</problem>

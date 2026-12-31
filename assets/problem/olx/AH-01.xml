@@ -1,0 +1,37 @@
+<problem>
+<text>
+<script type="text/python" system_path="python_lib">
+def grader_fn(expect, ans):
+    # Strip quotes just in case
+    ans = str(ans).strip("'").strip('"').strip()
+    return ans == str(expect)
+
+def hint_fn(answer_ids, student_answers, new_cmap, old_cmap):
+    aid = answer_ids[0]
+    # Get student answer safely
+    ans = str(student_answers[aid]).strip().lower()
+    
+    hint = ''
+    
+    if '10' in ans and '.' not in ans:
+        hint = 'If the ball costs 10 cents, the bat costs $1.10, so the total would be $1.20. Try again!'
+    elif '0.05' in ans:
+        hint = 'You are correct mathematically, but please enter your answer as a whole number of cents (e.g., 5).'
+    elif '1.05' in ans:
+        hint = 'That is the price of the bat, not the ball.'
+
+    if hint:
+        # Inject the hint into the response map
+        hint_html = "&lt;font color='blue'&gt;Hint: {0}&lt;/font&gt;".format(hint)
+        new_cmap.set_hint_and_mode(aid, hint_html, 'always')
+</script>
+
+<p>A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball.</p>
+<p>How much does the ball cost? (Enter answer in cents, e.g., 25)</p>
+
+<customresponse cfn="grader_fn" expect="5">
+    <textline label="Ball Cost" correct_answer="5"/>
+    <hintgroup hintfn="hint_fn"/>
+</customresponse>
+</text>
+</problem>

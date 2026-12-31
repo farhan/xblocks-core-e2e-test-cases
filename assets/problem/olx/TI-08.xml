@@ -1,0 +1,6 @@
+<problem>
+    <stringresponse answer="11" type="ci">
+        <label>Complete the sentence:</label>
+        <p>Apollo <textline size="5" trailing_text="was the first mission to land on the moon." /></p>
+    </stringresponse>
+</problem>

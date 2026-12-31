@@ -1,0 +1,12 @@
+<problem>
+  <choiceresponse>
+    <label>Select the ingredients for a classic vinaigrette.</label>
+    <checkboxgroup>
+      <choice correct="true" name="oil">Oil</choice>
+      <choice correct="true" name="vinegar">Vinegar</choice>
+      <choice correct="false" name="milk">Milk</choice>
+      <compoundhint value="A B">Correct! Oil and vinegar are the base.</compoundhint>
+      <compoundhint value="A C">Oil and milk do not mix well for salad dressing.</compoundhint>
+    </checkboxgroup>
+  </choiceresponse>
+</problem>

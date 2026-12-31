@@ -1,0 +1,32 @@
+<problem>
+<text>
+<script type="text/python" system_path="python_lib">
+def grader_fn(expect, ans):
+    # Case sensitive check for 'Na'
+    return str(ans).strip() == 'Na'
+
+def hint_fn(answer_ids, student_answers, new_cmap, old_cmap):
+    aid = answer_ids[0]
+    ans = str(student_answers[aid]).strip()
+    hint = ''
+    
+    if ans == 'S':
+        hint = 'Incorrect. "S" stands for Sulfur.'
+    elif ans.lower() == 'so':
+        hint = 'There is no element "So". The symbol comes from the Latin word "Natrium".'
+    elif ans == 'na':
+        hint = 'Close! Chemical symbols must have the first letter capitalized (Na).'
+
+    if hint:
+        hint_html = "&lt;strong&gt;Check your periodic table:&lt;/strong&gt; {0}".format(hint)
+        new_cmap.set_hint_and_mode(aid, hint_html, 'always')
+</script>
+
+<p>What is the chemical symbol for Sodium?</p>
+
+<customresponse cfn="grader_fn" expect="Na">
+    <textline label="Chemical Symbol" correct_answer="Na"/>
+    <hintgroup hintfn="hint_fn"/>
+</customresponse>
+</text>
+</problem>

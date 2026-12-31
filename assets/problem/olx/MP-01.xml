@@ -1,0 +1,29 @@
+<problem display_name="Science Quiz" max_attempts="3" showanswer="finished">
+    <p><strong>Part A: Biology</strong></p>
+    <choiceresponse>
+        <label>Which of the following are mammals? (Select all that apply)</label>
+        <checkboxgroup>
+            <choice correct="true">Whale</choice>
+            <choice correct="false">Shark</choice>
+            <choice correct="true">Human</choice>
+            <choice correct="false">Crocodile</choice>
+        </checkboxgroup>
+    </choiceresponse>
+
+    <hr/>
+
+    <p><strong>Part B: Physics</strong></p>
+    <numericalresponse answer="9.8">
+        <label>What is the acceleration due to gravity on Earth (in m/s^2)?</label>
+        <responseparam type="tolerance" default="0.1"/>
+        <formulaequationinput/>
+    </numericalresponse>
+
+    <solution>
+        <div class="detailed-solution">
+            <p><strong>Solutions</strong></p>
+            <p>Part A: Whales and Humans are mammals.</p>
+            <p>Part B: Gravity is approximately 9.8 m/s^2.</p>
+        </div>
+    </solution>
+</problem>

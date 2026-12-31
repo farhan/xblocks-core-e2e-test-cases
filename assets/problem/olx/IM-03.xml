@@ -1,0 +1,20 @@
+<problem>
+    <p><strong>Goal:</strong> Click the center of the image (imagining a triangle in the middle).</p>
+    <p>This tests the "regions" attribute for irregular polygon shapes.</p>
+
+    <imageresponse>
+        <imageinput 
+            src="https://media.e2e.test/map.png" 
+            width="600" 
+            height="400" 
+            regions="[[250,150], [200,250], [300,250]]" 
+            alt="Test Image with irregular polygon zone" />
+    </imageresponse>
+
+    <solution>
+        <div class="detailed-solution">
+            <p>Explanation</p>
+            <p>You clicked inside the defined polygon (triangle). The `regions` attribute uses a JSON-style list of [x,y] coordinates to define the vertices.</p>
+        </div>
+    </solution>
+</problem>

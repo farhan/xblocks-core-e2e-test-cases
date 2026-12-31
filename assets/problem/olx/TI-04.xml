@@ -1,0 +1,14 @@
+<problem>
+    <stringresponse answer="USA" type="ci">
+        <label>Which country landed the first man on the moon?</label>
+        <description>Accepts multiple variations.</description>
+        <additional_answer answer="United States" />
+        <additional_answer answer="America" />
+        <textline size="20" />
+        <solution>
+            <div class="detailed-solution">
+                <p>The United States (USA) accomplished this in 1969.</p>
+            </div>
+        </solution>
+    </stringresponse>
+</problem>

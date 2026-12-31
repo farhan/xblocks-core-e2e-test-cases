@@ -1,0 +1,25 @@
+<problem>
+<script type="loncapa/python">
+<![CDATA[
+def is_palindrome(expect, ans):
+    # Remove spaces and lower case
+    clean_ans = ''.join(e for e in ans if e.isalnum()).lower()
+    # Check if equal to reverse
+    return clean_ans == clean_ans[::-1]
+]]>
+</script>
+
+<p>Enter a palindrome (a word or phrase that reads the same backward as forward):</p>
+<p><i>Example: "Racecar" or "Madam, I'm Adam"</i></p>
+
+<customresponse cfn="is_palindrome">
+    <textline size="40" label="Palindrome Input" correct_answer="racecar"/>
+</customresponse>
+
+<solution>
+    <div class="detailed-solution">
+        <p>Explanation</p>
+        <p>A palindrome reads the same backwards. Examples include "radar", "level", "rotor", or "kayak".</p>
+    </div>
+</solution>
+</problem>

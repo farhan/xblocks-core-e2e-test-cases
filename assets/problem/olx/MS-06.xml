@@ -1,0 +1,12 @@
+<problem>
+  <choiceresponse partial_credit="EDC">
+    <label>Which of the following are fruits? (Partial Credit: Every Decision Counts)</label>
+    <description>Select all that apply.</description>
+    <checkboxgroup>
+      <choice correct="true">Apple</choice>
+      <choice correct="true">Pumpkin</choice>
+      <choice correct="false">Potato</choice>
+      <choice correct="true">Tomato</choice>
+    </checkboxgroup>
+  </choiceresponse>
+</problem>

@@ -1,0 +1,20 @@
+<problem>
+    <p><strong>Goal:</strong> Click either the extreme TOP-LEFT corner OR the extreme BOTTOM-RIGHT corner.</p>
+    <p>Both regions are considered correct answers.</p>
+
+    <imageresponse>
+        <imageinput 
+            src="https://media.e2e.test/map.png" 
+            width="600" 
+            height="400" 
+            rectangle="(0,0)-(100,100);(500,300)-(600,400)" 
+            alt="Test Image with two valid zones" />
+    </imageresponse>
+
+    <solution>
+        <div class="detailed-solution">
+            <p>Explanation</p>
+            <p>This problem accepts multiple correct regions separated by a semicolon in the code.</p>
+        </div>
+    </solution>
+</problem>

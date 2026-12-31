@@ -34,3 +34,20 @@ failure: then remove the xfail marker and the entry below.
 
    Run only this test:
      uv run pytest "tests/video/test_course_authoring.py::test_show_transcript_checkbox_matches_the_default" -rx
+
+
+2. tests/problem/test_authoring.py::test_pa08_changing_the_correct_answer_keeps_feedback
+   --------------------------------------------------------------------------------------
+   Status:    xfail (strict), expected to fail
+   Repo:      openedx/frontend-app-authoring (Studio Problem editor), not xblocks-core
+   Since:     2026-12-31
+
+   Why it fails:
+     In a single select problem, write feedback for the correct answer, then mark another answer correct.
+     The first answer's feedback box closes and its text isn't saved.
+
+   Workaround for authors:
+     Choose the correct answer first, then write the feedback.
+
+   Run only this test:
+     uv run pytest -k test_pa08 -rx

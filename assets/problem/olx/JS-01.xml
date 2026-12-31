@@ -1,0 +1,23 @@
+<problem>
+    <customresponse cfn="check_answer">
+        <script type="loncapa/python">
+<![CDATA[
+import json
+def check_answer(expect, ans):
+    response = json.loads(ans)
+    student_answer = json.loads(response["answer"])
+    return student_answer == "Correct Option"
+]]>
+        </script>
+        <jsinput
+            gradefn="DropdownProblem.getGrade"
+            get_statefn="DropdownProblem.getState"
+            set_statefn="DropdownProblem.setState"
+            initial_state='{"selected": "", "availableChoices": ["Wrong Option 1", "Correct Option", "Wrong Option 2"]}'
+            width="400"
+            height="150"
+            html_file="/static/dropdown.html"
+            title="Dynamic Dropdown Problem"
+            sop="false"/>
+    </customresponse>
+</problem>

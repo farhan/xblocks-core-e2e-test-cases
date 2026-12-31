@@ -1,0 +1,13 @@
+<problem>
+  <multiplechoiceresponse>
+    <label>Select the mammal from the list.</label>
+    <description>The system will show 3 options from the pool below.</description>
+    <choicegroup type="MultipleChoice" answer-pool="3">
+      <choice correct="false">Shark</choice>
+      <choice correct="false">Eagle</choice>
+      <choice correct="true">Whale</choice>
+      <choice correct="false">Lizard</choice>
+      <choice correct="false">Frog</choice>
+    </choicegroup>
+  </multiplechoiceresponse>
+</problem>

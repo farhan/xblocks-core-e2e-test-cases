@@ -1,0 +1,21 @@
+<problem>
+<script type="loncapa/python">
+# Define the answer string in Python
+correct_formula = "R_1*R_2 / (R_1 + R_2)"
+</script>
+
+    <formularesponse type="cs" samples="R_1,R_2@1,1:100,100#10" answer="$correct_formula">
+        <label>What is the equivalent resistance of two resistors, \(R_1\) and \(R_2\), connected in parallel?</label>
+        <description>Write the expression using R_1 and R_2.</description>
+        <responseparam type="tolerance" default="0.00001"/>
+        <formulaequationinput size="40"/>
+    </formularesponse>
+    
+    <solution>
+        <div class="detailed-solution">
+            <p>Explanation</p>
+            <p>For two resistors in parallel:</p>
+            \[ R_{eq} = \frac{1}{\frac{1}{R_1} + \frac{1}{R_2}} = \frac{R_1 R_2}{R_1 + R_2} \]
+        </div>
+    </solution>
+</problem>

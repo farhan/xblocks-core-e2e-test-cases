@@ -1,0 +1,14 @@
+<problem>
+    <formularesponse type="cs" samples="m,v@1,1:50,50#10" answer="0.5*m*v^2">
+        <label>Write the expression for Kinetic Energy (K) in terms of mass (m) and velocity (v).</label>
+        <description>Use * for multiplication and ^ for exponents. (e.g., m*v).</description>
+        <responseparam type="tolerance" default="0.00001"/>
+        <formulaequationinput size="40" label="Kinetic Energy Expression"/>
+    </formularesponse>
+    <solution>
+        <div class="detailed-solution">
+            <p>Explanation</p>
+            <p>The formula for kinetic energy is \( K = \frac{1}{2}mv^2 \).</p>
+        </div>
+    </solution>
+</problem>

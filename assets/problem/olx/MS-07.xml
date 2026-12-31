@@ -1,0 +1,12 @@
+<problem>
+  <choiceresponse partial_credit="halves">
+    <label>Select the prime numbers below. (Partial Credit: Halves)</label>
+    <checkboxgroup>
+      <choice correct="true">2</choice>
+      <choice correct="true">3</choice>
+      <choice correct="false">4</choice>
+      <choice correct="true">5</choice>
+      <choice correct="false">9</choice>
+    </checkboxgroup>
+  </choiceresponse>
+</problem>

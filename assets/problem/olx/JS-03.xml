@@ -1,0 +1,24 @@
+<problem>
+    <customresponse cfn="check_slider">
+        <script type="loncapa/python">
+<![CDATA[
+import json
+def check_slider(expect, ans):
+    response = json.loads(ans)
+    val = int(json.loads(response["answer"]))
+    # Allow a small margin of error if needed, or exact match
+    return val == 50
+]]>
+        </script>
+        <jsinput
+            gradefn="SliderApp.getGrade"
+            get_statefn="SliderApp.getState"
+            set_statefn="SliderApp.setState"
+            initial_state='{"val": 0}'
+            width="400"
+            height="150"
+            html_file="/static/slider.html"
+            title="Slider Input Problem"
+            sop="false" />
+    </customresponse>
+</problem>

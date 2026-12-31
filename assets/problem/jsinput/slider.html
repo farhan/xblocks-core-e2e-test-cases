@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<title>Slider</title>
+<input id="value" type="range" min="0" max="100" value="0" aria-label="Value">
+<!-- The LMS serves this library for pages in sop="false" problems, which answer the block's calls through it. -->
+<script src="/static/js/capa/src/jschannel.js"></script>
+<script>
+  var SliderApp = (function () {
+    var input = document.getElementById('value');
+    return {
+      getGrade: function () { return JSON.stringify(input.value); },
+      getState: function () { return JSON.stringify({ val: input.value }); },
+      setState: function (json) { input.value = JSON.parse(json).val; },
+    };
+  })();
+  var channel = Channel.build({ window: window.parent, origin: '*', scope: 'JSInput' });
+  channel.bind('getGrade', function () { return SliderApp.getGrade(); });
+  channel.bind('getState', function () { return SliderApp.getState(); });
+  channel.bind('setState', function (transaction, state) { SliderApp.setState(state); });
+</script>

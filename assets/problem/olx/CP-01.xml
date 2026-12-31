@@ -1,0 +1,28 @@
+<problem>
+<script type="loncapa/python">
+<![CDATA[
+def test_sum(expect, ans):
+    try:
+        # ans is a list of strings from the textline inputs
+        a1 = float(ans[0])
+        a2 = float(ans[1])
+        # Check if sum equals the expected value (20)
+        return (a1 + a2) == float(expect)
+    except ValueError:
+        return False
+]]>
+</script>
+
+<p>Enter two numbers that sum to 20:</p>
+<customresponse cfn="test_sum" expect="20">
+    <textline size="20" label="Number 1" correct_answer="10"/><br/>
+    <textline size="20" label="Number 2" correct_answer="10"/>
+</customresponse>
+
+<solution>
+    <div class="detailed-solution">
+        <p>Explanation</p>
+        <p>Any two numbers $x$ and $y$ such that $x + y = 20$ are correct. Examples: 10 and 10, or 5 and 15.</p>
+    </div>
+</solution>
+</problem>

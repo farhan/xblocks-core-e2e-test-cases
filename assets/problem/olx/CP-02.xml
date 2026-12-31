@@ -1,0 +1,29 @@
+<problem>
+<p>Enter a number between 0 and 100. Your score will be exactly that percentage.</p>
+
+<script type="loncapa/python">
+<![CDATA[
+def give_partial_credit(expect, ans):
+    try:
+        user_val = float(ans)
+        # Clamp value between 0 and 100
+        if user_val > 100 or user_val < 0:
+            user_val = 0
+        
+        # Calculate decimal grade (0.0 to 1.0)
+        grade = user_val / 100.0
+        
+        return {
+            'input_list': [
+                { 'ok': True, 'msg': 'You earned ' + str(user_val) + '%', 'grade_decimal': grade }
+            ]
+        }
+    except ValueError:
+        return {'ok': False, 'msg': 'Please enter a valid number.'}
+]]>
+</script>
+
+<customresponse cfn="give_partial_credit">
+    <textline size="20" label="Enter score 0-100" correct_answer="100"/>
+</customresponse>
+</problem>

@@ -1,0 +1,8 @@
+<problem>
+  <numericalresponse answer="3.14159">
+    <label>What is the value of Pi?</label>
+    <description>Enter the value to at least 2 decimal places.</description>
+    <responseparam type="tolerance" default="2%" />
+    <formulaequationinput />
+  </numericalresponse>
+</problem>

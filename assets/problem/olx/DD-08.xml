@@ -1,0 +1,16 @@
+<problem>
+  <optionresponse>
+    <label>Which of the following is a tuber vegetable?</label>
+    <optioninput>
+      <option correct="False">Apple
+        <optionhint>An apple is a fruit commonly found in pies.</optionhint>
+      </option>
+      <option correct="False">Pumpkin
+        <optionhint>A pumpkin is technically a fruit (squash family).</optionhint>
+      </option>
+      <option correct="True">Potato
+        <optionhint>Correct! A potato is a tuber.</optionhint>
+      </option>
+    </optioninput>
+  </optionresponse>
+</problem>

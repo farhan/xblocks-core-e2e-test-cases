@@ -1,0 +1,19 @@
+<problem>
+  <script type="text/python">
+  <![CDATA[
+import random
+a = random.randint(1,10)
+b = random.randint(1,10)
+c = a + b
+ok0 = c % 2 == 0
+text0 = str(a) + " + " + str(b) + " is divisible by 2"
+  ]]>
+  </script>
+  <choiceresponse>
+    <label>Math Logic Check</label>
+    <checkboxgroup direction="vertical">
+      <choice correct="$ok0">$text0</choice>
+      <choice correct="true">This statement is always true.</choice>
+    </checkboxgroup>
+  </choiceresponse>
+</problem>

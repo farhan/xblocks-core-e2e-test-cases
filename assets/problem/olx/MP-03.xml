@@ -1,0 +1,36 @@
+<problem display_name="Reading Comprehension" rerandomize="never">
+    <div style="background-color: #f4f4f4; padding: 15px; border: 1px solid #ccc;">
+        <h3>The Solar System</h3>
+        <p>The Solar System consists of the Sun and the objects that orbit it, including eight planets. The four inner system planets—Mercury, Venus, Earth, and Mars—are terrestrial planets, composed primarily of rock and metal. The four giant planets of the outer system are substantially more massive than the terrestrials.</p>
+    </div>
+    <br/>
+
+    <multiplechoiceresponse>
+        <label>1. According to the text, how many planets are in the Solar System?</label>
+        <choicegroup type="MultipleChoice">
+            <choice correct="false">Nine</choice>
+            <choice correct="true">Eight</choice>
+            <choice correct="false">Four</choice>
+        </choicegroup>
+    </multiplechoiceresponse>
+
+    <br/>
+
+    <choiceresponse>
+        <label>2. Which of the following are terrestrial planets? (Check all that apply)</label>
+        <checkboxgroup>
+            <choice correct="true">Mars</choice>
+            <choice correct="false">Jupiter</choice>
+            <choice correct="true">Venus</choice>
+            <choice correct="false">Saturn</choice>
+        </checkboxgroup>
+    </choiceresponse>
+
+    <solution>
+        <div class="detailed-solution">
+            <p>Explanation</p>
+            <p>1. The text explicitly states "including eight planets".</p>
+            <p>2. The text lists Mercury, Venus, Earth, and Mars as terrestrial.</p>
+        </div>
+    </solution>
+</problem>

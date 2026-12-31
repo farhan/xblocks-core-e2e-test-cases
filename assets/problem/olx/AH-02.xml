@@ -1,0 +1,32 @@
+<problem>
+<text>
+<script type="text/python" system_path="python_lib">
+def grader_fn(expect, ans):
+    ans = str(ans).strip().lower()
+    return ans == 'sacramento'
+
+def hint_fn(answer_ids, student_answers, new_cmap, old_cmap):
+    aid = answer_ids[0]
+    ans = str(student_answers[aid]).strip().lower()
+    hint = ''
+    
+    if 'los angeles' in ans or ans == 'la':
+        hint = 'Los Angeles is the largest city in California, but not the political capital.'
+    elif 'san francisco' in ans:
+        hint = 'San Francisco is a major cultural center, but the government sits elsewhere.'
+    elif 'diego' in ans:
+        hint = 'San Diego is too far south.'
+
+    if hint:
+        hint_html = "&lt;font color='purple'&gt;Adaptive Hint: {0}&lt;/font&gt;".format(hint)
+        new_cmap.set_hint_and_mode(aid, hint_html, 'always')
+</script>
+
+<p>What is the capital city of California?</p>
+
+<customresponse cfn="grader_fn" expect="Sacramento">
+    <textline label="Capital City" correct_answer="Sacramento"/>
+    <hintgroup hintfn="hint_fn"/>
+</customresponse>
+</text>
+</problem>

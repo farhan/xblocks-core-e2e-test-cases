@@ -1,0 +1,8 @@
+<problem>
+  <p>Complete the sentence below:</p>
+  The capital of Japan is 
+  <optionresponse inline="1">
+    <optioninput inline="1" options="('Seoul','Beijing','Tokyo')" correct="Tokyo"></optioninput>
+  </optionresponse>
+  , which is a major global city.
+</problem>

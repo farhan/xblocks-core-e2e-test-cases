@@ -1,0 +1,8 @@
+<problem>
+    <stringresponse answer="Albany" type="ci">
+        <label>What is the capital of New York state?</label>
+        <stringequalhint answer="New York City">NYC is the largest city, but not the capital.</stringequalhint>
+        <stringequalhint answer="Manhattan">Manhattan is a borough, not the capital city.</stringequalhint>
+        <textline size="20" />
+    </stringresponse>
+</problem>

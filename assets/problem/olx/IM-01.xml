@@ -1,0 +1,20 @@
+<problem>
+    <p><strong>Goal:</strong> Click the TOP-LEFT corner of the image (the gray box).</p>
+    <p>The valid region is a square from (0,0) to (200,200).</p>
+    
+    <imageresponse>
+        <imageinput 
+            src="https://media.e2e.test/map.png" 
+            width="600" 
+            height="400" 
+            rectangle="(0,0)-(200,200)" 
+            alt="Test Image 600x400" />
+    </imageresponse>
+
+    <solution>
+        <div class="detailed-solution">
+            <p>Explanation</p>
+            <p>You successfully identified the top-left region defined by coordinates (0,0) top-left to (200,200) bottom-right.</p>
+        </div>
+    </solution>
+</problem>

@@ -1,0 +1,38 @@
+<problem>
+<script type="loncapa/python">
+<![CDATA[
+def check_values(expect, ans):
+    # ans is a list: [input1, input2, input3]
+    
+    # Check 1: Must be 'red'
+    ok1 = (ans[0].strip().lower() == 'red')
+    msg1 = 'Correct' if ok1 else 'Expected "red"'
+    
+    # Check 2: Must be 'blue'
+    ok2 = (ans[1].strip().lower() == 'blue')
+    msg2 = 'Correct' if ok2 else 'Expected "blue"'
+    
+    # Check 3: Must be 'green'
+    ok3 = (ans[2].strip().lower() == 'green')
+    msg3 = 'Correct' if ok3 else 'Expected "green"'
+    
+    all_correct = ok1 and ok2 and ok3
+    
+    return {
+        'overall_message': 'Great job!' if all_correct else 'Check the colors.',
+        'input_list': [
+            {'ok': ok1, 'msg': msg1},
+            {'ok': ok2, 'msg': msg2},
+            {'ok': ok3, 'msg': msg3}
+        ]
+    }
+]]>
+</script>
+
+<p>Enter the primary colors (Red, Blue, Green) in order:</p>
+<customresponse cfn="check_values">
+    <p>1. <textline size="10" label="Color 1"/></p>
+    <p>2. <textline size="10" label="Color 2"/></p>
+    <p>3. <textline size="10" label="Color 3"/></p>
+</customresponse>
+</problem>

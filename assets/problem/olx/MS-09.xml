@@ -1,0 +1,15 @@
+<problem>
+  <choiceresponse>
+    <label>Which features belong to Python?</label>
+    <checkboxgroup>
+      <choice correct="true">Dynamic Typing
+        <choicehint selected="true">Correct, Python is dynamically typed.</choicehint>
+        <choicehint selected="false">You should have checked this; Python does not enforce types at compile time.</choicehint>
+      </choice>
+      <choice correct="false">Curly braces for blocks
+        <choicehint selected="true">Incorrect. Python uses indentation.</choicehint>
+        <choicehint selected="false">Correct to ignore this. Python uses whitespace.</choicehint>
+      </choice>
+    </checkboxgroup>
+  </choiceresponse>
+</problem>

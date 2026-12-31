@@ -1,0 +1,9 @@
+<problem>
+  <numericalresponse answer="9.3*10^7">
+    <label>How many miles away from Earth is the sun?</label>
+    <description>Use scientific notation (e.g., 1.5*10^5).</description>
+    <additional_answer answer="93000000"/>
+    <formulaequationinput/>
+    <correcthint>That is the correct average distance!</correcthint>
+  </numericalresponse>
+</problem>
