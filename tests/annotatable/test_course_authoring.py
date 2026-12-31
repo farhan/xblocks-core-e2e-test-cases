@@ -5,6 +5,7 @@ CU-02..04, 06..08, 10 and 11 check what xblocks-core#387 added, and fail on a bu
 """
 
 import re
+from urllib.parse import unquote
 
 from playwright.sync_api import Page, expect
 
@@ -118,7 +119,12 @@ def test_cu10_edit_title_then_save_keeps_the_new_name(unit_with_block, studio_ap
     # The title field is an unnamed textbox in the modal's heading.
     title = editor.frame.get_by_role("heading", level=2).get_by_role("textbox")
     title.fill(name)
-    title.press("Enter")
+    # The title is saved by its own request. Saving the content before it ends can lose the content.
+    with studio.page.expect_response(
+        lambda r: r.request.method == "POST" and unquote(r.url).endswith(f"/xblock/{block}")
+    ) as renamed:
+        title.press("Enter")
+    assert renamed.value.ok, f"Renaming failed: HTTP {renamed.value.status}"
     expect(editor.frame.get_by_role("heading", name=name)).to_be_visible()
     editor.set_xml(OTHER_XML).save()
 
