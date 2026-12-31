@@ -12,7 +12,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 ROOT_DIR = Path(__file__).resolve().parent
-AUTH_DIR = ROOT_DIR / ".auth"
+# Runs that share this folder overwrite each other's saved logins; give each parallel run its own.
+AUTH_DIR = Path(os.environ.get("E2E_AUTH_DIR") or ROOT_DIR / ".auth")
 
 
 def _required(name: str) -> str:

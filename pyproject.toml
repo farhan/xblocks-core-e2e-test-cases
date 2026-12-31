@@ -57,6 +57,7 @@ indent-style = "space"
 addopts = "--browser-channel chrome --tracing retain-on-failure"
 markers = [
     "youtube: needs youtube.com (network); deselect with -m 'not youtube'",
+    "needs(*flows): generic tests: skip the block when the platform doesn't offer one of these flows for it",
 ]
 testpaths = ["tests"]
 pythonpath = ["."]

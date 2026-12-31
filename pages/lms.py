@@ -32,3 +32,18 @@ class LearnerUnitPage:
         # runtime adds "xblock-initialized" to each block once its JS init has run.
         expect(self.content.locator(".xblock").first).to_be_attached(timeout=timeout)
         expect(self.content.locator(".xblock:not(.xblock-initialized)")).to_have_count(0, timeout=timeout)
+
+
+class LearnerBlockPage:
+    """One block on the bare LMS page that the Learning MFE embeds (``/xblock/<usage key>``)."""
+
+    def __init__(self, page: Page, settings: Settings):
+        self.page = page
+        self.settings = settings
+
+    def goto(self, usage_key: str) -> "LearnerBlockPage":
+        self.page.goto(f"{self.settings.lms_url}/xblock/{usage_key}")
+        self.block = self.page.locator(f'.xblock[data-usage-id="{usage_key}"]')
+        expect(self.block).to_be_attached()
+        expect(self.page.locator(".xblock:not(.xblock-initialized)")).to_have_count(0)
+        return self

@@ -8,6 +8,9 @@ Fixtures for the e2e suite: tests against a real Open edX stack (e.g. tutor dev)
   ``--video`` and ``--screenshot`` apply to them.
 """
 
+import time
+from collections.abc import Callable
+
 import pytest
 from playwright.sync_api import Browser, BrowserContext, Page, expect
 
@@ -26,8 +29,25 @@ document.addEventListener('DOMContentLoaded', () => {
 """
 
 
+# Reports uncaught JS errors of every frame, cross-origin ones included, as console messages (see ``js_errors``).
+UNCAUGHT = "E2E-UNCAUGHT"
+REPORT_JS_ERRORS = f"""
+window.addEventListener('error', (e) => {{ if (e.message) console.error('{UNCAUGHT} ' + e.message); }});
+window.addEventListener('unhandledrejection', (e) => console.error('{UNCAUGHT} ' + (e.reason?.stack || e.reason)));
+"""
+
+
 # Block types the tests use that must be in Advanced Settings → Advanced Module List.
 ADVANCED_MODULES = ("word_cloud", "annotatable")
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption(
+        "--block",
+        action="append",
+        default=[],
+        help="Run the generic tests (tests/generic/) only for this block type, e.g. --block problem. Repeatable.",
+    )
 
 
 @pytest.fixture(scope="session")
@@ -46,6 +66,7 @@ def prepare_context(context: BrowserContext, settings: Settings) -> BrowserConte
     """Timeouts, the hidden debug toolbar and local media for a new browser context."""
     context.set_default_timeout(settings.timeout_ms)
     context.add_init_script(HIDE_DEBUG_TOOLBAR)
+    context.add_init_script(REPORT_JS_ERRORS)
     serve_media(context)
     return context
 
@@ -90,3 +111,25 @@ def learner_page(new_context, settings: Settings, learner_storage_state: str) ->
 @pytest.fixture
 def studio_api(staff_page: Page, settings: Settings) -> StudioApi:
     return StudioApi(staff_page.context, settings)
+
+
+@pytest.fixture
+def js_errors(staff_page: Page, learner_page: Page) -> list[str]:
+    """Uncaught JS errors from any frame of the staff and learner pages, collected as the test runs."""
+    errors: list[str] = []
+    for page in (staff_page, learner_page):
+        page.on("console", lambda message: errors.append(message.text) if UNCAUGHT in message.text else None)
+    return errors
+
+
+@pytest.fixture
+def poll_until() -> Callable[..., None]:
+    """Wait for something only the server knows (not the UI): ``poll_until(lambda: ..., "what to wait for")``."""
+
+    def poll(condition: Callable[[], bool], what: str, timeout: float = 30) -> None:
+        deadline = time.monotonic() + timeout
+        while not condition():
+            assert time.monotonic() < deadline, f"Waited {timeout:.0f} s for {what}"
+            time.sleep(0.5)
+
+    return poll

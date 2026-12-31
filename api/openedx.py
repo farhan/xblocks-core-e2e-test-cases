@@ -6,11 +6,13 @@ and keeps each test focused on the flow it actually checks. All calls use the
 browser context's request client, so cookies are shared with its pages.
 """
 
+import re
 import time
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import ClassVar
+from urllib.parse import quote
 
 from playwright.sync_api import APIResponse, BrowserContext
 
@@ -44,10 +46,10 @@ def login(context: BrowserContext, settings: Settings, user: User) -> None:
 
 
 def login_studio(context: BrowserContext, settings: Settings) -> None:
-    """Studio has its own session, created by SSO through the LMS."""
+    """Studio has its own session, created by SSO through the LMS. It ends on the authoring MFE, or on Studio's home."""
     page = context.new_page()
     page.goto(f"{settings.studio_url}/login/")
-    page.wait_for_url(f"{settings.authoring_mfe_url}/**")
+    page.wait_for_url(re.compile(rf"^({re.escape(settings.authoring_mfe_url)}|{re.escape(settings.studio_url)}/home)"))
     page.close()
 
 
@@ -63,6 +65,21 @@ def enroll(context: BrowserContext, settings: Settings) -> None:
     )
 
 
+def instructor_action(context: BrowserContext, settings: Settings, action: str, usage_key: str, **params) -> None:
+    """
+    Call one of the Instructor Dashboard's problem tools as staff, e.g. ``rescore_problem`` or
+    ``reset_student_attempts`` (``lms/djangoapps/instructor/views/api_urls.py``).
+    """
+    _check(
+        context.request.post(
+            f"{settings.lms_url}/courses/{settings.course_key}/instructor/api/{action}",
+            form={"problem_to_reset": usage_key, **params},
+            headers=_csrf_headers(context, settings.lms_url),
+        ),
+        action,
+    )
+
+
 def set_language(context: BrowserContext, settings: Settings, user: User, language: str = "en") -> None:
     """Set the logged-in user's language preference, so tests can match UI text (idempotent)."""
     _check(
@@ -73,6 +90,15 @@ def set_language(context: BrowserContext, settings: Settings, user: User, langua
         ),
         f"Set language {language}",
     )
+
+
+def block_completion(context: BrowserContext, settings: Settings, user: User, usage_key: str) -> float | None:
+    """A learner's stored completion of one block (``None`` when the block doesn't track completion)."""
+    response = context.request.get(
+        f"{settings.lms_url}/api/courses/v2/blocks/{quote(usage_key, safe='')}",
+        params={"username": user.username, "requested_fields": "completion", "depth": "0"},
+    )
+    return _check(response, f"Read completion of {usage_key}").json()["blocks"][usage_key].get("completion")
 
 
 class StudioApi:
@@ -181,6 +207,23 @@ class StudioApi:
     def update_block(self, usage_key: str, metadata: dict) -> None:
         """Set settings fields on a block (draft; publish the unit to show learners)."""
         self._post(f"/xblock/{usage_key}", {"metadata": metadata}, f"Update {usage_key}")
+
+    def set_fields(self, usage_key: str, data: str | None = None, **metadata) -> None:
+        """Set a block's content (``data``: its XML or HTML) and other fields in one save."""
+        body: dict = {"metadata": metadata}
+        if data is not None:
+            body["data"] = data
+        self._post(f"/xblock/{usage_key}", body, f"Set {usage_key}")
+
+    def child_keys(self, usage_key: str) -> list[str]:
+        """The usage keys of a unit's components, in order."""
+        response = _check(self._get(f"/api/contentstore/v1/container/{usage_key}/children"), "Read children")
+        return [child["block_id"] for child in response.json()["children"]]
+
+    def olx(self, usage_key: str) -> str:
+        """The block's OLX, as Studio serializes it for copy/paste."""
+        response = _check(self._get(f"/api/olx-export/v1/xblock/{usage_key}/"), f"Read the OLX of {usage_key}")
+        return response.json()["blocks"][usage_key]["olx"]
 
     def create_video(self, unit: str, display_name: str, **metadata) -> str:
         """Create a Video in ``unit`` with the given fields (e.g. ``youtube_id_1_0``, ``html5_sources``)."""
@@ -293,6 +336,19 @@ class LibraryApi:
 
     def update_block(self, block: str, metadata: dict) -> None:
         self._send("POST", f"/api/xblock/v2/xblocks/{block}/fields/", f"Update {block}", data={"metadata": metadata})
+
+    def set_fields(self, block: str, data: str | None = None, **metadata) -> None:
+        """Set a block's content (``data``) and other fields in one save."""
+        body: dict = {"metadata": metadata}
+        if data is not None:
+            body["data"] = data
+        self._send("POST", f"/api/xblock/v2/xblocks/{block}/fields/", f"Set {block}", data=body)
+
+    def olx(self, block: str) -> str:
+        response = self.context.request.get(
+            f"{self.base}/api/libraries/v2/blocks/{block}/olx/", headers={"Accept": "application/json"}
+        )
+        return _check(response, f"Read the OLX of {block}").json()["olx"]
 
     def create_video(self, library: str, slug: str, display_name: str, **metadata) -> str:
         block = self.create_block(library, "video", slug)

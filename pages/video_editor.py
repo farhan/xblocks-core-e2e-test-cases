@@ -11,17 +11,12 @@ from pathlib import Path
 
 from playwright.sync_api import Locator, Page, expect
 
-SAVE = "Save changes and return to learning context"
-CANCEL = "Discard changes and return to learning context"
+from pages.mfe_editor import MfeEditor
 
 
-class VideoEditor:
+class VideoEditor(MfeEditor):
     def __init__(self, page: Page):
-        self.page = page
-        self.dialog: Locator = page.get_by_role("dialog", name="Editor Dialog")
-        self.save_button: Locator = self.dialog.get_by_role("button", name=SAVE)
-        self.cancel_button: Locator = self.dialog.get_by_role("button", name=CANCEL)
-        self.title: Locator = self.dialog.get_by_role("heading", level=2)
+        super().__init__(page)
         self.video_id: Locator = self.dialog.get_by_role("textbox", name="Video ID")
         self.allow_video_downloads: Locator = self.dialog.get_by_role("checkbox", name="Allow video downloads")
         self.allow_transcript_downloads: Locator = self.dialog.get_by_role(
@@ -32,7 +27,6 @@ class VideoEditor:
         )
         self.start_time: Locator = self.dialog.get_by_role("textbox", name="Start time")
         self.stop_time: Locator = self.dialog.get_by_role("textbox", name="Stop time")
-        expect(self.save_button).to_be_visible()
 
     # Sections
 
@@ -41,16 +35,6 @@ class VideoEditor:
         return self.dialog.locator(".collapsible-card").filter(
             has=self.page.locator(".collapsible-trigger", has_text=re.compile(rf"^{re.escape(title)}"))
         )
-
-    # Title
-
-    def set_display_name(self, name: str) -> "VideoEditor":
-        self.dialog.get_by_role("button", name="Edit Title").click()
-        self.dialog.get_by_placeholder("Title").fill(name)
-        # The title's confirm icon is named "Save"; the footer's Save button has a longer name.
-        self.dialog.get_by_role("button", name="Save", exact=True).click()
-        expect(self.title).to_contain_text(name)
-        return self
 
     # Video source
 
@@ -200,21 +184,3 @@ class VideoEditor:
         for option in options:
             self.license_option(option).check()
         return self
-
-    # Footer
-
-    def save(self) -> None:
-        with self.page.expect_response(
-            lambda r: r.request.method == "POST" and re.search(r"/xblock/(v2/xblocks/[^/]+/fields/|[^/]+$)", r.url)
-        ) as saved:
-            self.save_button.click()
-        assert saved.value.ok, f"Saving the Video failed: HTTP {saved.value.status}"
-        expect(self.dialog).to_be_hidden()
-
-    def cancel(self, discard: bool = True) -> None:
-        """Click Cancel; with unsaved changes, confirm "Discard Changes and Exit"."""
-        self.cancel_button.click()
-        discard_button = self.page.get_by_role("button", name="Discard Changes and Exit")
-        if discard and discard_button.is_visible():
-            discard_button.click()
-        expect(self.dialog).to_be_hidden()

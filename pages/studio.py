@@ -8,11 +8,15 @@ and the legacy editor opens a second iframe (``/xblock/<id>/action/edit``).
 import re
 from urllib.parse import unquote
 
-from playwright.sync_api import FrameLocator, Locator, Page, expect
+from playwright.sync_api import FrameLocator, Locator, Page, Response, expect
 
 from config import Settings
 from pages.annotatable import AnnotatableEditor
 from pages.video_editor import VideoEditor
+
+
+def _creates_block(response: Response) -> bool:
+    return response.request.method == "POST" and response.url.endswith("/xblock/")
 
 
 class StudioUnitPage:
@@ -69,7 +73,8 @@ class StudioUnitPage:
         wrapper = self.preview.locator(f'.studio-xblock-wrapper[data-locator="{usage_key}"]')
         # Library-linked components have no Edit button; their title edit button has no accessible name.
         wrapper.locator("button.title-edit-button").click()
-        field = wrapper.get_by_role("textbox")
+        # The input has no name, and the block's own preview can have text boxes too.
+        field = wrapper.locator("input.xblock-inline-title-editor")
         field.fill(name)
         with self.page.expect_response(
             lambda r: r.request.method == "POST" and unquote(r.url).endswith(f"/xblock/{usage_key}")
@@ -90,13 +95,77 @@ class StudioUnitPage:
 
     def edit_video(self, usage_key: str) -> VideoEditor:
         """Open the Video editor of a block in the preview."""
-        # The edit button is icon-only (no accessible name), so match it by its usage key.
-        self.preview.locator(f'button.edit-button[data-usage-id="{usage_key}"]').click()
+        self.click_edit(usage_key)
         return VideoEditor(self.page)
 
     def block(self, usage_key: str) -> Locator:
         """The rendered view of one block in the preview."""
         return self.preview.locator(f'.xblock[data-usage-id="{usage_key}"]')
+
+    def add_component(self, label: str, template: str | None = None) -> str:
+        """
+        Click an "Add Component" button by its label ("Text", "Problem", ...) and return the new usage key.
+        ``template`` is the choice to make when the button offers several (Text: "Text", "Raw HTML", ...).
+        """
+        # The button's name starts with its icon ("problem Add Component: Problem"); anchor the end, because
+        # "Problem" is also the start of "Problem Bank".
+        button = self.page.get_by_role("button", name=re.compile(rf"Add Component:\s*{re.escape(label)}$"))
+        if template:
+            button.click()
+            dialog = self.page.get_by_role("dialog", name=re.compile("^Add .* component$"))
+            dialog.get_by_role("radio", name=template, exact=True).check()
+            button = dialog.get_by_role("button", name="Select", exact=True)
+        with self.page.expect_response(_creates_block) as created:
+            button.click()
+        assert created.value.ok, f"Adding {label} failed: HTTP {created.value.status}"
+        return created.value.json()["locator"]
+
+    # Component actions ("..." menu)
+
+    def _action(self, usage_key: str, name: str) -> None:
+        wrapper = self.preview.locator(f'.studio-xblock-wrapper[data-locator="{usage_key}"]')
+        wrapper.get_by_role("button", name="Actions", exact=True).click()
+        wrapper.get_by_role("button", name=name, exact=True).click()
+
+    def duplicate(self, usage_key: str) -> str:
+        """Duplicate a component and return the copy's usage key."""
+        with self.page.expect_response(_creates_block) as created:
+            self._action(usage_key, "Duplicate")
+        assert created.value.ok, f"Duplicating {usage_key} failed: HTTP {created.value.status}"
+        copy = created.value.json()["locator"]
+        self.reload_preview(copy)  # also closes the copy's editor, which Studio opens for some blocks
+        return copy
+
+    def delete(self, usage_key: str) -> None:
+        self._action(usage_key, "Delete")
+        dialog = self.page.get_by_role("dialog", name="Delete this component?")
+        with self.page.expect_response(lambda r: r.request.method == "DELETE" and "/xblock/" in r.url) as deleted:
+            dialog.get_by_role("button", name="Delete").click()
+        assert deleted.value.ok, f"Deleting {usage_key} failed: HTTP {deleted.value.status}"
+        expect(self.block(usage_key)).to_have_count(0)
+
+    def copy(self, usage_key: str) -> None:
+        """Copy a component to the user's Studio clipboard."""
+        with self.page.expect_response(
+            lambda r: r.request.method == "POST" and r.url.endswith("/content-staging/v1/clipboard/")
+        ) as copied:
+            self._action(usage_key, "Copy to Clipboard")
+        assert copied.value.ok, f"Copying {usage_key} failed: HTTP {copied.value.status}"
+
+    def paste(self) -> str:
+        """Paste the clipboard into this unit and return the new component's usage key."""
+        with self.page.expect_response(_creates_block) as created:
+            self.page.get_by_role("button", name="Paste component").click()
+        assert created.value.ok, f"Pasting failed: HTTP {created.value.status}"
+        usage_key = created.value.json()["locator"]
+        self.reload_preview(usage_key)
+        return usage_key
+
+    def open_link(self, name: str) -> Page:
+        """Click "Preview" or "View live version" and return the tab it opens."""
+        with self.page.context.expect_page() as opened:
+            self.page.get_by_role("button", name=name, exact=True).click()
+        return opened.value
 
     def reload_preview(self, usage_key: str) -> None:
         """Reload the page, so the preview shows the saved block exactly once.
@@ -109,9 +178,12 @@ class StudioUnitPage:
         expect(self.page.get_by_role("button", name="Add Component: Advanced")).to_be_visible()
         expect(self.block(usage_key)).to_have_count(1)
 
-    def edit(self, usage_key: str) -> "XBlockEditor":
+    def click_edit(self, usage_key: str) -> None:
         # The edit button is icon-only (no accessible name), so match it by its usage key.
         self.preview.locator(f'button.edit-button[data-usage-id="{usage_key}"]').click()
+
+    def edit(self, usage_key: str) -> "XBlockEditor":
+        self.click_edit(usage_key)
         return XBlockEditor(self, usage_key)
 
     def publish(self) -> None:
@@ -138,6 +210,13 @@ class XBlockEditor:
     def fill(self, label: str, value: str) -> "XBlockEditor":
         self.dialog.get_by_label(label, exact=True).fill(value)
         return self
+
+    def value(self, label: str) -> str:
+        return self.dialog.get_by_label(label, exact=True).input_value()
+
+    def cancel(self) -> None:
+        self.dialog.get_by_role("link", name="Cancel").click()
+        expect(self.page.locator(self.IFRAME)).to_have_count(0)
 
     def save(self) -> None:
         with self.page.expect_response(lambda r: r.url.endswith("/handler/submit_studio_edits")) as saved:
