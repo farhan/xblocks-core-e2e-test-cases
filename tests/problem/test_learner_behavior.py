@@ -6,9 +6,12 @@ from contextlib import contextmanager
 import pytest
 from playwright.sync_api import Error, expect
 
-from api.openedx import instructor_action
+from api.openedx import StudioApi, instructor_action
+from tests.problem.behaviors import CAPITAL, HISTORY_METHODS
 from tests.problem.cases import OLX_CASES, params
 from tests.problem.conftest import problem_key
+
+LONDON = "choice_0"  # how the block stores the first choice of CAPITAL
 
 
 @contextmanager
@@ -216,7 +219,7 @@ def test_pb16_staff_reset_attempts(solve, staff_page, problem_course, settings):
 
 
 @open_bug("rescore lowers a correct grade")
-def test_pb17_rescore_keeps_a_correct_grade(solve, staff_page, problem_course, settings):
+def test_pb17_rescore_keeps_a_correct_grade(solve, rescore):
     """Wrong answer, Reset, right answer, then staff rescore: the grade must stay 1/1."""
     with precondition():
         problem = solve("rescore")
@@ -225,15 +228,7 @@ def test_pb17_rescore_keeps_a_correct_grade(solve, staff_page, problem_course, s
         problem.reset()
         problem.choose("Paris").submit()
         problem.expect_result("correct", "1/1")
-        key = problem_key(problem_course, "rescore")
-        instructor_action(
-            staff_page.context,
-            problem_course,
-            "rescore_problem",
-            key,
-            unique_student_identifier=settings.learner.username,
-            only_if_higher="false",
-        )
+        rescore("rescore")
 
     solve("rescore").expect_score("1/1")
 
@@ -264,3 +259,43 @@ def test_pb20_page_has_no_js_errors(case, solve, js_errors):
     problem.expect_result("correct")
 
     assert js_errors == []
+
+
+@pytest.mark.parametrize(
+    ("method", "score"), [("first_score", "1/1"), ("highest_score", "1/1"), ("average_score", "0.5/1")]
+)
+def test_pb21_rescored_grade_counts_after_the_next_answer(
+    method, score, solve, rescore, store_refused_answer, staff_page, problem_course
+):
+    """Staff correct the answer key and rescore (0 to 1). The learner's next, wrong answer must not undo that."""
+    name = f"rescore_key_{method}"
+    problem = solve(name).choose("Paris")
+    problem.submit()
+    problem.expect_result("incorrect", "0/1")
+    store_refused_answer(name, LONDON)
+
+    studio = StudioApi(staff_page.context, problem_course)
+    studio.set_fields(problem_key(problem_course, name), data=CAPITAL)
+    studio.publish(problem_key(problem_course, name))
+    rescore(name)
+    problem = solve(name)
+    problem.expect_score("1/1")
+
+    problem.choose("London").submit()
+    problem.expect_score(score)
+
+
+@pytest.mark.parametrize("method", HISTORY_METHODS)
+def test_pb22_rescore_ignores_a_saved_draft(method, solve, rescore, store_refused_answer):
+    """The learner submits the right answer, then saves a wrong one without submitting it. The grade must stay 1/1."""
+    name = f"rescore_draft_{method}"
+    problem = solve(name).choose("Paris")
+    problem.submit()
+    problem.expect_result("correct", "1/1")
+    problem.choose("London").save()
+    store_refused_answer(name, LONDON)
+    rescore(name)
+
+    problem = solve(name)
+    expect(problem.choice("London")).to_be_checked()
+    problem.expect_score("1/1")

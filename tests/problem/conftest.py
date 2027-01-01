@@ -1,13 +1,15 @@
 """Fixtures for the Problem tests: the imported course with every problem, and the learner's view of one."""
 
 import dataclasses
+import json
 import uuid
 from collections.abc import Callable
+from urllib.parse import quote
 
 import pytest
-from playwright.sync_api import Browser, Page
+from playwright.sync_api import Browser, Page, expect
 
-from api.openedx import StudioApi, enroll
+from api.openedx import StudioApi, enroll, instructor_action
 from config import Settings
 from conftest import prepare_context
 from pages.lms import LearnerBlockPage
@@ -67,6 +69,52 @@ def solve(learner_page: Page, problem_course: Settings) -> Callable[[str], Probl
         return Problem(learner_page, block)
 
     return open_problem
+
+
+@pytest.fixture
+def rescore(staff_page: Page, problem_course: Settings) -> Callable[[str], None]:
+    """Rescore the learner's submission as staff, even if the grade goes down: ``rescore("plain")``."""
+
+    def run(name: str) -> None:
+        instructor_action(
+            staff_page.context,
+            problem_course,
+            "rescore_problem",
+            problem_key(problem_course, name),
+            unique_student_identifier=problem_course.learner.username,
+            only_if_higher="false",
+        )
+
+    return run
+
+
+@pytest.fixture
+def store_refused_answer(staff_page: Page, problem_course: Settings) -> Callable[[str, str], None]:
+    """
+    Add a refused submission to the learner's answers: ``store_refused_answer("plain", "London")``.
+
+    Older versions of the block stored the answer of a submission that was refused (e.g. sent too soon), so learners
+    still have such answers in their state. Newer versions don't store it, so the page can't be used to get there.
+    The LMS admin can, but only a superuser may edit learner state in it.
+    """
+
+    def store(name: str, choice: str) -> None:
+        admin = f"{problem_course.lms_url}/admin/courseware/studentmodule/"
+        response = staff_page.goto(f"{admin}?module_state_key={quote(problem_key(problem_course, name), safe='')}")
+        rows = staff_page.locator("#result_list tbody th a")  # the admin's table of results has no name
+        if not response.ok or "/login" in staff_page.url:
+            pytest.skip("The staff user isn't a superuser, so the test can't edit learner state in the LMS admin")
+        expect(rows).to_have_count(1)
+        rows.click()
+        field = staff_page.get_by_role("textbox", name="State:", exact=True)
+        state = json.loads(field.input_value())
+        [answer_id] = state["student_answers"]
+        state["student_answers_history"].append({answer_id: choice})
+        field.fill(json.dumps(state))
+        staff_page.get_by_role("button", name="Save", exact=True).click()
+        expect(staff_page.get_by_text("was changed successfully")).to_be_visible()
+
+    return store
 
 
 @pytest.fixture(scope="session")

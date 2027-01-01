@@ -15,6 +15,9 @@ CAPITAL = """
 </problem>
 """
 
+# The author marked the wrong city as correct.
+WRONG_KEY = CAPITAL.replace('"false">London', '"true">London').replace('"true">Paris', '"false">Paris')
+
 # Shows the learner's seed-dependent order of choices.
 SHUFFLED = """
 <problem>
@@ -46,6 +49,9 @@ CLARIFICATION = """
 </problem>
 """
 
+# The grading methods that grade every attempt, not only the last one.
+HISTORY_METHODS = ("first_score", "highest_score", "average_score")
+
 BEHAVIORS: dict[str, tuple[str, dict]] = {
     "plain": (CAPITAL, {}),
     "resume": (CAPITAL, {}),
@@ -68,6 +74,12 @@ BEHAVIORS: dict[str, tuple[str, dict]] = {
     "average_score": (CAPITAL, {"grading_method": "average_score"}),
     "shuffled": (SHUFFLED, {}),
     "rescore": (CAPITAL, {"show_reset_button": "true"}),
+    **{f"rescore_key_{method}": (WRONG_KEY, {"grading_method": method}) for method in HISTORY_METHODS},
+    # Without a limit on attempts there is no Save button.
+    **{
+        f"rescore_draft_{method}": (CAPITAL, {"grading_method": method, "max_attempts": 3})
+        for method in HISTORY_METHODS
+    },
     "staff_reset": (CAPITAL, {}),
     "past_due": (CAPITAL, {"due": "2020-02-01T00:00:00Z", "showanswer": "past_due"}),
     "chemical_label": (CHEMICAL_LABEL, {}),

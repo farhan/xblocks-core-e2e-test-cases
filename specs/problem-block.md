@@ -66,6 +66,12 @@ Differences from the log:
 | PB-18 | Chemical equation with a formatted label | Screen readers get plain text (open bug) |
 | PB-19 | Clarification with formatting | Screen readers get plain text (open bug) |
 | PB-20 | Answer problems with hints, units and a dropdown | No JS errors |
+| PB-21 | Wrong answer key, answer, staff correct the key and rescore (0 to 1), then a wrong answer | First and highest stay 1/1, average is 0.5/1 |
+| PB-22 | Right answer, save a wrong one without submitting, rescore | First, highest and average stay 1/1 |
+
+PB-21 and PB-22 come from a [review of xblocks-core#399](https://github.com/openedx/xblocks-core/pull/399). They need
+a learner whose state also holds a refused answer, which older versions of the block stored. The test adds it in the
+LMS admin, so the staff user must be a superuser; otherwise they are skipped.
 
 The open bugs are in [xblocks-core#396](https://github.com/openedx/xblocks-core/issues/396). Those tests are
 strict expected failures: they fail once the bug is fixed, as a reminder to remove the mark.
