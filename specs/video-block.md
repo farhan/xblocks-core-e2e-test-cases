@@ -178,7 +178,7 @@ Video is dropped on import, so IM-01, IM-02, IM-04 and IM-05 fail.
 | VX-02 | Upload a file that isn't a transcript | The editor shows an error and nothing is stored |
 | VX-03 | Change the source URL of a published Video | Learners get the new source |
 | VX-04 | Pause, and reload | The player resumes at the same position |
-| VX-05 | Read the Video through the course blocks API | It lists the transcripts and the HLS source ([open bug](https://github.com/openedx/xblocks-core/issues/397)) |
+| VX-05 | Read the Video through the course blocks API | It lists the transcripts, and the pasted link as `fallback` ([open bug](https://github.com/openedx/xblocks-core/issues/397)) |
 | VX-06 | Open the public and embedded views | No download links ([open bug](https://github.com/openedx/xblocks-core/issues/397)); skipped unless public video sharing is on |
 
 ## 6. Conventions

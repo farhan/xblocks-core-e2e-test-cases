@@ -68,9 +68,13 @@ def test_vx04_resume_where_the_learner_stopped(publish_video, watch, learner_pag
     assert watch(published).position_seconds() >= stopped - 1
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"{BUG}: the blocks API has no transcripts or HLS")
-def test_vx05_blocks_api_lists_transcripts_and_hls(publish_video, learner_page, settings):
-    """Mobile apps read a Video through the course blocks API."""
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"{BUG}: the blocks API has no transcripts")
+def test_vx05_blocks_api_lists_transcripts_and_source(publish_video, learner_page, settings):
+    """
+    Mobile apps read a Video through the course blocks API.
+
+    A pasted link is listed as "fallback". The API lists "hls" only for a Video with an HLS encoding in edx-val.
+    """
     published = publish_video("VX-05", "hls", transcripts=["en", "fr"])
     response = learner_page.context.request.get(
         f"{settings.lms_url}/api/courses/v2/blocks/{published.video}",
@@ -85,18 +89,18 @@ def test_vx05_blocks_api_lists_transcripts_and_hls(publish_video, learner_page, 
     data = response.json()["blocks"][published.video]["student_view_data"]
 
     assert sorted(data["transcripts"]) == ["en", "fr"]
-    assert data["encoded_videos"]["hls"]["url"] == CLIPS["hls"]
+    assert data["encoded_videos"]["fallback"]["url"] == CLIPS["hls"]
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"{BUG}: public views show the download links")
-@pytest.mark.parametrize("path", ["", "/embed"])
+@pytest.mark.parametrize("path", ["videos", "videos/embed"])
 def test_vx06_no_download_links_in_public_views(path, publish_video, settings, new_context):
-    """Public and embedded videos hide the download links. Needs the ``seo.enable_public_video_share`` flag."""
+    """Public and embedded videos hide the download links. Needs the ``video_config.public_video_share`` flag."""
     published = publish_video("VX-06", "mp4", transcripts=["en"], download_video=True, public_access=True)
     page = new_context().new_page()
-    response = page.goto(f"{settings.lms_url}/videos/{published.video}{path}")
+    response = page.goto(f"{settings.lms_url}/{path}/{published.video}")
     if response.status == 404:
-        pytest.skip("Public video sharing is off on this stack (course waffle flag for public video share)")
+        pytest.skip("Public video sharing is off on this stack (course waffle flag video_config.public_video_share)")
     player = VideoPlayer(page, page.locator("body"))
 
     player.video.wait_for(state="attached")
